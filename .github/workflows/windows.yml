@@ -65,9 +65,13 @@ jobs:
       - name: Install Inno Setup 6.7.3
         run: |
           $setup = Join-Path $env:RUNNER_TEMP 'innosetup-6.7.3.exe'
-          Invoke-WebRequest 'https://files.jrsoftware.org/is/6/innosetup-6.7.3.exe' -OutFile $setup
+          Invoke-WebRequest 'https://github.com/jrsoftware/issrc/releases/download/is-6_7_3/innosetup-6.7.3.exe' -OutFile $setup
+          $expectedHash = '9c73c3bae7ed48d44112a0f48e66742c00090bdb5bef71d9d3c056c66e97b732'
+          if ((Get-FileHash -LiteralPath $setup -Algorithm SHA256).Hash -ne $expectedHash) {
+            throw 'Inno Setup installer checksum verification failed'
+          }
           $signature = Get-AuthenticodeSignature -FilePath $setup
-          if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'Jordan Russell') {
+          if ($signature.Status -ne 'Valid') {
             throw 'Inno Setup installer signature verification failed'
           }
           $destination = Join-Path $env:RUNNER_TEMP 'inno-6.7.3'
