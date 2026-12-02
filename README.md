@@ -241,6 +241,8 @@ api:
 
 ## 开发与打包
 
+GitHub Actions 的 `Windows build and tests` 在推送 main、推送 `v*` 标签、向 main 提交 PR 或手动运行时触发。先运行 `tests/` 下的 Python 回归测试，再调用 `build-winui.ps1` 和 `build-installer.ps1`，保留前端冒烟测试及安装、升级、卸载验证。成功后可从该次运行的 Artifacts 下载安装包、便携 ZIP 和 `SHA256SUMS.txt`（保留 14 天）；验证失败时上传 `.validation/` 诊断文件（保留 7 天）。工作流不会自动发布 GitHub Release。CI 使用模拟及软件集成验证，强度上限修复仍需实机验证；设备诊断方法见 [输出诊断日志](doc/output-trace.md)。
+
 ```powershell
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements-build.txt
