@@ -42,7 +42,9 @@ class OutputTraceTests(unittest.TestCase):
         self.assertEqual(rows[0]['data']['reported']['A'], 30)
         self.assertEqual(rows[1]['data']['reported']['A'], 0)
         self.assertEqual(rows[1]['sampled_out'], 10)
-        self.assertLess(rows[0]['mono_ns'], rows[1]['mono_ns'])
+        # Windows clock resolution can give consecutive events the same tick.
+        self.assertLessEqual(rows[0]['mono_ns'], rows[1]['mono_ns'])
+        self.assertLess(rows[0]['seq'], rows[1]['seq'])
 
     def test_slow_disk_drops_instead_of_waiting_and_reports_loss(self):
         entered, release = threading.Event(), threading.Event()

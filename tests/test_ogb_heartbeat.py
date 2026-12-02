@@ -15,6 +15,7 @@ import shocking_vrchat as core
 from srv.desktop_backend import BackendAPI
 from srv.oscquery import OGB_ENABLED_INTERVAL, OSCQueryAvatarSnapshot, VRChatOSCQueryClient
 from srv.diagnostics import websocket_latency
+from srv.output_trace import close_output_trace
 from types import SimpleNamespace
 
 
@@ -105,12 +106,13 @@ class RunLogLocationTests(unittest.TestCase):
         self.root = tempfile.TemporaryDirectory()
         self.addCleanup(self.root.cleanup)
         self.addCleanup(self.restore)
-        self.program = Path(self.root.name) / 'program'
-        self.roaming = Path(self.root.name) / 'roaming'
+        self.program = Path(self.root.name).resolve() / 'program'
+        self.roaming = Path(self.root.name).resolve() / 'roaming'
         self.program.mkdir()
         core.APP_DIR = self.program
 
     def restore(self):
+        close_output_trace()
         logger.remove()
         for key, value in self.saved.items():
             setattr(core, key, value)
@@ -157,7 +159,7 @@ class RunLogLocationTests(unittest.TestCase):
         self.assertIn('已回退', core.RUN_LOG_PATH.read_text(encoding='utf-8'))
 
     def test_explicit_test_profile_stays_isolated(self):
-        profile = Path(self.root.name) / 'test-profile'
+        profile = Path(self.root.name).resolve() / 'test-profile'
         api = BackendAPI(config_dir=profile, launch_executable=self.program / 'Neko-VRC.exe')
         try:
             self.assertEqual(Path(api.initial()['log_path']).parent, profile / 'log')
@@ -166,7 +168,7 @@ class RunLogLocationTests(unittest.TestCase):
             api.close()
 
     def test_strength_info_is_saved_even_with_warning_console_level(self):
-        profile = Path(self.root.name) / 'test-profile'
+        profile = Path(self.root.name).resolve() / 'test-profile'
         manager = core.ConfigManager(self.program, config_dir=profile)
         settings, basic = manager.load()
         settings['log_level'] = 'WARNING'

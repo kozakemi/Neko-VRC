@@ -11,6 +11,7 @@ import shocking_vrchat as core
 from srv.config_manager import DEFAULT_SETTINGS, DEFAULT_BASIC_SETTINGS, apply_basic_settings
 from srv.sps_depth import SPS_PLUG, SPS_SOCKET, SPSDepthCalculator
 from srv.oscquery import VRChatOSCQueryClient, OSCQueryAvatarSnapshot
+from srv.output_trace import close_output_trace
 
 
 class LiveSettingsTests(unittest.IsolatedAsyncioTestCase):
@@ -151,11 +152,14 @@ class OGBParityAndRunLogTests(unittest.TestCase):
         previous = {key: getattr(core, key) for key in keys}
         try:
             with tempfile.TemporaryDirectory() as root:
-                with patch.object(core, 'APP_DIR', root):
-                    for _ in range(2):
-                        core.config_init(root)
-                        logger.info('run-log-marker')
-                logger.remove()
+                try:
+                    with patch.object(core, 'APP_DIR', root):
+                        for _ in range(2):
+                            core.config_init(root)
+                            logger.info('run-log-marker')
+                finally:
+                    close_output_trace()
+                    logger.remove()
                 logs = list((Path(root) / 'log').glob('*.log'))
                 self.assertEqual(len(logs), 2)
                 self.assertTrue(all('run-log-marker' in file.read_text(encoding='utf-8') for file in logs))
