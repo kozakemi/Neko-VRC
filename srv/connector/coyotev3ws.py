@@ -6,6 +6,7 @@ from loguru import logger
 from websockets.asyncio.server import ServerConnection
 
 from srv import DEFAULT_WAVE, add_ws_connection, get_ws_connections, remove_ws_connection
+from srv.output_trace import output_trace
 
 
 class DGWSMessage:
@@ -60,8 +61,16 @@ class DGConnection:
 
     async def send_text(self, message):
         logger.debug('ID {}, SENDING {}', self.uuid, message)
+        text = str(message)
+        wave = 'pulse-' in text
+        output_trace('app.v3.tx', key=(self.uuid, text.split('pulse-', 1)[-1][:1] if wave else ''), interval=1 if wave else 0,
+                     connection=self.uuid, raw=text)
         async with self._send_lock:
-            await self.ws_conn.send(message)
+            try:
+                await self.ws_conn.send(message)
+            except Exception as exc:
+                output_trace('app.v3.send_error', connection=self.uuid, raw=text, error=repr(exc))
+                raise
 
     async def msg_handler(self, msg: DGWSMessage):
         if msg.type == 'bind':
@@ -83,6 +92,9 @@ class DGConnection:
                     raise ValueError('Strength values must be between 0 and 200.')
                 self.strength['A'], self.strength['B'], self.strength_max['A'], self.strength_max['B'] = values
                 self.reported_strength = dict(self.strength)
+                output_trace('app.v3.feedback', key=self.uuid, interval=1, change=values,
+                             connection=self.uuid, reported=self.reported_strength,
+                             device_max=self.strength_max, software_limits=self.strength_limit)
                 for channel in ('A', 'B'):
                     limit = self.get_upper_strength(channel)
                     if self.strength[channel] not in (0, limit):
@@ -112,6 +124,7 @@ class DGConnection:
     async def set_strength(self, channel='A', mode='2', value=0, force=False):
         channel = self._validate_channel(channel)
         value = int(value)
+        requested = value
         if not force:
             if value < 0 or value > 200:
                 raise ValueError('Strength must be between 0 and 200.')
@@ -121,6 +134,9 @@ class DGConnection:
                 value = limit
         if mode == '2':
             self.strength[channel] = value
+        output_trace('app.v3.strength_decision', connection=self.uuid, channel=channel,
+                     mode=mode, requested=requested, target=value, force=force,
+                     upper=self.get_upper_strength(channel), reported=self.reported_strength[channel])
         logger.info(f'Channel {channel}, set strength, mode {mode}, value {value}.')
         await DGWSMessage(
             'msg', self.master_uuid, self.uuid,

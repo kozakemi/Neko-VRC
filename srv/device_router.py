@@ -6,6 +6,7 @@ import srv
 from loguru import logger
 from srv.config_manager import DEFAULT_SETTINGS
 from srv.connector.bluetooth import BLEHost, scan_hosts
+from srv.output_trace import output_trace
 
 
 class DeviceRouter:
@@ -82,6 +83,7 @@ class DeviceRouter:
         self.settings = settings
 
     async def emergency_stop(self):
+        output_trace('output.emergency_stop', connections=self.settings.get('connections'))
         self.paused = True
         errors = []
         for kind in ('coyote', 'opossum'):
@@ -108,6 +110,7 @@ class DeviceRouter:
                     except Exception as exc:
                         errors.append(str(exc))
         if errors:
+            output_trace('output.emergency_stop_errors', errors=errors)
             raise RuntimeError('停止发送；部分设备归零未确认：' + '; '.join(errors))
 
     async def close(self):

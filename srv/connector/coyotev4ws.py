@@ -14,6 +14,7 @@ from loguru import logger
 
 from srv import add_ws_connection, remove_ws_connection
 from srv.waveform import normalize_socket_frame
+from srv.output_trace import output_trace
 
 
 COYOTE_DEVICE_TYPES = {'COYOTE_020', 'COYOTE_030'}
@@ -107,7 +108,8 @@ class DGV4Connection:
         result = []
         for state in self.device_states.values():
             result.append({
-                **state,
+                **{key: value for key, value in state.items()
+                   if key not in ('pending_strength', 'initialized_strength')},
                 'strength': dict(state['strength']),
                 'reported_strength': dict(state['reported_strength']),
                 'strength_max': dict(state['strength_max']),
@@ -146,11 +148,27 @@ class DGV4Connection:
         if data is not None:
             request['data'] = data
         now = time.perf_counter()
-        self._pending_requests = {key: value for key, value in self._pending_requests.items() if now - value[0] < 60}
+        for request_id, pending in tuple(self._pending_requests.items()):
+            if now - pending[0] >= 60:
+                self._pending_requests.pop(request_id)
+                output_trace('app.request_expired', connection=self.uuid, request_id=request_id,
+                             method=pending[1], operation=pending[2] if len(pending) > 2 else None)
         if len(self._pending_requests) >= 256:
-            self._pending_requests.pop(next(iter(self._pending_requests)))
-        self._pending_requests[request['reqId']] = (now, method)
-        await self._send_frame({'type': 'message', 'data': request})
+            evicted_id = next(iter(self._pending_requests))
+            evicted = self._pending_requests.pop(evicted_id)
+            output_trace('app.pending_evicted', key=self.uuid, interval=1,
+                         connection=self.uuid, request_id=evicted_id,
+                         method=evicted[1], operation=evicted[2] if len(evicted) > 2 else None)
+        self._pending_requests[request['reqId']] = (now, method, data)
+        wave = method == 'device.op' and data.get('t') == 0
+        trace_key = (self.uuid, (data or {}).get('s'), (data or {}).get('c'))
+        output_trace('app.tx', key=trace_key, interval=1 if wave else 0,
+                     connection=self.uuid, request=request)
+        try:
+            await self._send_frame({'type': 'message', 'data': request})
+        except Exception as exc:
+            output_trace('app.send_error', connection=self.uuid, request=request, error=repr(exc))
+            raise
         return True
 
     def _replace_devices(self, devices):
@@ -160,7 +178,9 @@ class DGV4Connection:
             for device in devices
             if isinstance(device, dict) and isinstance(device.get('slotId'), str)
         }
-        self._refresh_device_states(reset_all=True)
+        # A repeated snapshot (including devices.get) must not discard an
+        # in-flight relative intensity operation and submit it a second time.
+        self._refresh_device_states()
         if was_empty and self.device_states:
             from srv.diagnostics import record_latency
             record_latency('app.attach_to_device_snapshot', self._attached_at)
@@ -174,9 +194,10 @@ class DGV4Connection:
         for slot_id in removed:
             if isinstance(slot_id, str):
                 self.devices.pop(slot_id, None)
-        self._refresh_device_states(reset_slots=reset_slots)
+        self._refresh_device_states(reset_slots=reset_slots, updates={})
 
     def _patch_slots(self, slots):
+        updates = {}
         for patch in slots:
             if not isinstance(patch, dict):
                 continue
@@ -184,9 +205,10 @@ class DGV4Connection:
             if slot_id not in self.devices:
                 continue
             self.devices[slot_id] = _merge_dict(self.devices[slot_id], patch)
-        self._refresh_device_states()
+            updates[slot_id] = _merge_dict(updates.get(slot_id, {}), patch)
+        self._refresh_device_states(updates=updates)
 
-    def _refresh_device_states(self, reset_all=False, reset_slots=None):
+    def _refresh_device_states(self, reset_all=False, reset_slots=None, updates=None):
         reset_slots = set(reset_slots or ())
         previous = self.device_states
         current = {}
@@ -210,11 +232,16 @@ class DGV4Connection:
                     'strength': {'A': 0, 'B': 0},
                     'reported_strength': {'A': None, 'B': None},
                     'strength_max': {'A': 200, 'B': 200},
+                    'pending_strength': {},
+                    'initialized_strength': set(),
                 }
             else:
                 state = old_state
                 state['device_name'] = device.get('name')
-            self._update_device_state(state, device)
+            # The merged device still contains old props when a patch only
+            # changes battery/limits. Those aren't new intensity feedback.
+            self._update_device_state(state, device if old_state is not state or updates is None
+                                      else updates.get(slot_id, {}))
             current[slot_id] = state
 
         previous_ids = {(slot, state['device_type']) for slot, state in previous.items()}
@@ -225,6 +252,8 @@ class DGV4Connection:
 
         for slot_id, device_type in current_ids - previous_ids:
             state = current[slot_id]
+            output_trace('app.device_ready', connection=self.uuid, slot=slot_id,
+                         device_type=device_type, state=state)
             logger.info(
                 'V4 设备已就绪：{} ({}, {})',
                 slot_id,
@@ -232,6 +261,8 @@ class DGV4Connection:
                 state['device_name'] or '未命名',
             )
         for slot_id, _device_type in previous_ids - current_ids:
+            output_trace('app.device_disconnected', connection=self.uuid, slot=slot_id,
+                         state=previous[slot_id], device=self.devices.get(slot_id))
             logger.warning('V4 设备已断开：{}', slot_id)
 
     def _sync_primary_device(self):
@@ -255,15 +286,34 @@ class DGV4Connection:
     def _update_device_state(self, state, device):
         props = device.get('props') or {}
         slot_state = device.get('slotState') or {}
+        if slot_state:
+            output_trace('app.slot_state', key=(self.uuid, state['slot_id']), interval=1,
+                         change=str(slot_state)[:2048], connection=self.uuid,
+                         slot=state['slot_id'], kind=state['device_kind'], slot_state=slot_state)
         for channel in ('A', 'B'):
             strength = props.get(f'intensity{channel}')
             if isinstance(strength, (int, float)):
-                state['strength'][channel] = max(0, min(200, int(strength)))
-                state['reported_strength'][channel] = state['strength'][channel]
+                reported = max(0, min(200, int(strength)))
+                state['reported_strength'][channel] = reported
+                pending = state['pending_strength'].get(channel)
+                if pending is None or reported == pending:
+                    state['strength'][channel] = reported
+                    state['pending_strength'].pop(channel, None)
             channel_state = slot_state.get(f'channel{channel}') or {}
             maximum = channel_state.get('intensityMax')
             if state['device_kind'] == 'coyote' and isinstance(maximum, (int, float)):
                 state['strength_max'][channel] = max(0, min(200, int(maximum)))
+            if props.get(f'intensity{channel}') is not None or channel_state:
+                upper = min(state['strength_max'][channel], self.strength_limits[state['device_kind']][channel])
+                actual = state['reported_strength'][channel]
+                output_trace('app.channel_feedback', key=(self.uuid, state['slot_id'], channel),
+                             interval=1, change=(actual, upper, state['pending_strength'].get(channel),
+                                                str(channel_state)[:1024]),
+                             connection=self.uuid, slot=state['slot_id'], kind=state['device_kind'],
+                             channel=channel, reported=actual, commanded=state['strength'][channel],
+                             pending=state['pending_strength'].get(channel), upper=upper,
+                             over_limit=actual is not None and actual > upper,
+                             channel_state=channel_state)
 
     def _handle_data(self, data):
         if not isinstance(data, dict):
@@ -286,6 +336,13 @@ class DGV4Connection:
                 from srv.diagnostics import record_latency
                 milliseconds = record_latency('app.request_ack.' + pending[1], pending[0])
                 self._last_request_ack = (milliseconds, time.perf_counter())
+            operation = pending[2] if pending and len(pending) > 2 else None
+            wave = isinstance(operation, dict) and operation.get('t') == 0
+            failed = data.get('ok') is False or bool(data.get('error'))
+            output_trace('app.response', key=(self.uuid, (operation or {}).get('s'), (operation or {}).get('c')),
+                         interval=1 if wave and not failed else 0,
+                         connection=self.uuid, response=data, operation=operation,
+                         elapsed_ms=round((time.perf_counter() - pending[0]) * 1000, 2) if pending else None)
             result = data.get('result')
             if isinstance(result, dict) and isinstance(result.get('devices'), list):
                 self._replace_devices(result['devices'])
@@ -300,10 +357,17 @@ class DGV4Connection:
             if state['device_kind'] != 'coyote':
                 continue
             for channel in ('A', 'B'):
+                upper = self.get_upper_strength(channel, slot_id=slot_id)
+                if channel in state['initialized_strength']:
+                    # Never re-arm a channel merely because the App reports
+                    # a lower value (manual stop or channel protection).
+                    if state['strength'][channel] <= upper:
+                        continue
+                state['initialized_strength'].add(channel)
                 await self.set_strength(
                     channel,
                     mode='2',
-                    value=self.get_upper_strength(channel, slot_id=slot_id),
+                    value=upper,
                     slot_id=slot_id,
                 )
 
@@ -319,6 +383,10 @@ class DGV4Connection:
             return
         frame_type = frame.get('type')
         if frame_type == 'message':
+            data = frame.get('data')
+            if isinstance(data, dict) and data.get('t') != 'resp':
+                output_trace('app.rx', key=(self.uuid, data.get('ev')), interval=1,
+                             connection=self.uuid, data=data)
             if self._handle_data(frame.get('data')):
                 await self._sync_strength_limits()
         elif frame_type == 'ping':
@@ -334,6 +402,7 @@ class DGV4Connection:
     async def serve(self):
         self._attached_at = time.perf_counter()
         logger.info('V4 App 已连接，连接 ID：{}', self.uuid)
+        output_trace('app.connected', connection=self.uuid, protocol='v4', limits=self.strength_limits)
         heartbeat_task = None
         try:
             await self._send_frame({'type': 'hello', 'clientId': self.uuid})
@@ -349,6 +418,7 @@ class DGV4Connection:
             self._pending_requests.clear()
             remove_ws_connection(self)
             logger.info('V4 App 已断开，连接 ID：{}', self.uuid)
+            output_trace('app.disconnected', connection=self.uuid)
 
     async def set_strength(self, channel='A', mode='2', value=0, force=False, slot_id=None):
         channel = self._validate_channel(channel)
@@ -385,7 +455,15 @@ class DGV4Connection:
             raise ValueError(f'Invalid strength mode: {mode}')
         if delta == 0:
             return
+        output_trace('app.strength_decision', connection=self.uuid, slot=slot_id,
+                     kind=state['device_kind'], channel=channel, mode=mode, requested=value,
+                     baseline=state['strength'][channel], reported=state['reported_strength'][channel],
+                     previous_pending=state['pending_strength'].get(channel),
+                     upper=upper, target=target, delta=delta)
         state['strength'][channel] = target
+        # Retain the commanded baseline until matching physical feedback.
+        # Older reports must not cause a relative +delta to be sent twice.
+        state['pending_strength'][channel] = target
         if target == 0 and mode == '2':
             operation = {'s': slot_id, 't': 7, 'c': channel_index, 'p': 1, 'v': 0}
         else:
@@ -417,6 +495,8 @@ class DGV4Connection:
             for device_kind in ('coyote', 'opossum')
         }
         self.strength_limit = self.strength_limits['coyote']
+        output_trace('app.limits_changed', connection=self.uuid,
+                     previous=previous_limits, current=self.strength_limits)
         for slot_id, state in tuple(self.device_states.items()):
             for channel in ('A', 'B'):
                 if (previous_limits[state['device_kind']][channel] != self.strength_limits[state['device_kind']][channel]

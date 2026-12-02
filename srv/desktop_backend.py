@@ -62,10 +62,12 @@ class BackendAPI:
             self.avatar = event
 
     def state(self):
+        from srv.output_trace import trace_status
         with self.log_lock:
             logs = list(self.logs)
         return {'service': self.controller.state, 'runtime': self.controller.snapshot(),
-                'avatar': self.avatar, 'logs': logs, 'log_path': self.log_path}
+                'avatar': self.avatar, 'logs': logs, 'log_path': self.log_path,
+                'output_trace': trace_status()}
 
     def initial(self):
         settings = copy.deepcopy(self.settings)
@@ -77,6 +79,7 @@ class BackendAPI:
                 **self.state()}
 
     def save(self, settings, basic):
+        from srv.output_trace import output_trace
         started = time.perf_counter()
         settings = self.manager.waveform_library.attach(settings)
         validate_config(settings, basic)
@@ -84,6 +87,8 @@ class BackendAPI:
             return self.initial()
         # Failed persistence rolls live settings back and clears old triggers.
         previous_settings, previous_basic = self.settings, self.basic
+        output_trace('config.apply_requested', connections=settings.get('connections'),
+                     previous_channels=previous_basic.get('dglab3'), channels=basic.get('dglab3'))
         self.controller.apply_settings(settings, basic)
         steamvr_applied = False
         try:
@@ -96,7 +101,8 @@ class BackendAPI:
                     raise SteamVRAutoStartError('清单已注册，但 SteamVR 尚未确认；请重启 SteamVR 后重新开启此选项。')
                 steamvr_applied = True
             self.manager.save(settings, basic)
-        except Exception:
+        except Exception as exc:
+            output_trace('config.apply_failed', error=repr(exc))
             self.controller.apply_settings(previous_settings, previous_basic)
             if steamvr_applied:
                 try:
@@ -108,6 +114,8 @@ class BackendAPI:
                     logger.warning('SteamVR 自动启动回退未确认：{}', rollback_error)
             raise
         self.settings, self.basic = copy.deepcopy(settings), copy.deepcopy(basic)
+        output_trace('config.applied', connections=self.settings.get('connections'),
+                     channels=self.basic.get('dglab3'))
         from srv.diagnostics import record_latency
         record_latency('config.hot_apply_and_persist', started)
         return self.initial()
@@ -180,6 +188,8 @@ class BackendAPI:
 
     def close(self):
         self.controller.stop()
+        from srv.output_trace import close_output_trace
+        close_output_trace()
         logger.remove(self.log_sink)
 
 

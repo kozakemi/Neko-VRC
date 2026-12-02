@@ -569,6 +569,12 @@ class ShockHandler(BaseHandler):
                 source_frame = self.wave_frames[self.wave_frame_index]
                 self.wave_frame_index = (self.wave_frame_index + 1) % len(self.wave_frames)
             sent_frame = scale_coyote_frame(source_frame, current_strength)
+            from srv.output_trace import output_trace
+            output_trace('output.envelope', key=(self.device_kind, self.channel), interval=0.5,
+                         kind=self.device_kind, channel=self.channel,
+                         source=self.active_source, mode=self.current_mode,
+                         normalized=current_strength, software_limit=self.shock_settings.get('strength_limit'),
+                         waveform=self.waveform, frame=sent_frame)
             wave = json.dumps([sent_frame], separators=(',', ':'))
             last_strength = current_strength
             started = time.perf_counter()

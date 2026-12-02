@@ -159,7 +159,7 @@ class BLETests(unittest.IsolatedAsyncioTestCase):
         await host.apply_settings(updated)
         self.assertIs(host.client, original)
         self.assertTrue(host.connected)
-        self.assertEqual(host.client.writes[-1][1], coyote_limits(33, 100))
+        self.assertEqual(host.client.writes[-2][1], coyote_limits(33, 100))
 
     async def test_unavailable_screen_mtu_does_not_split_commands(self):
         host = await self.make_host()

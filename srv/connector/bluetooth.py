@@ -5,6 +5,7 @@ import json
 import time
 
 from loguru import logger
+from srv.output_trace import output_trace
 
 from .ble_protocol import (
     BATTERY_UUID, MODELS, NOTIFY_UUID, V2_STRENGTH_UUID, V2_WAVE_UUID,
@@ -42,6 +43,8 @@ class BLEHost:
                 for channel in ('A', 'B')}
 
     def _disconnected(self, _client):
+        output_trace('ble.disconnected', host=self.address, kind=self.kind, model=self.model,
+                     commanded=self.commanded, reported=self.reported_strength, closing=self._closing)
         self.connected = False
         self.communication_latency = None
         self.reported_strength = {'A': None, 'B': None}
@@ -57,6 +60,9 @@ class BLEHost:
             self.battery = int(data[0])
 
     def _notify(self, _sender, data):
+        output_trace('ble.rx', key=self.address, interval=1, change=bytes(data[:20]),
+                     host=self.address, kind=self.kind, model=self.model, raw=bytes(data[:40]).hex(),
+                     length=len(data), commanded=self.commanded, pending=self._coyote_pending)
         if self.model == 'coyote3' and len(data) == 4 and data[0] == 0xB1:
             a, b = data[2:]
         elif self.model == 'opossum' and len(data) == 3 and data[0] == 0xB3:
@@ -69,6 +75,11 @@ class BLEHost:
         if a <= 200 and b <= 200:
             self.feedback = {'A': a, 'B': b}
             self.reported_strength = dict(self.feedback)
+            limits = self.limits()
+            output_trace('ble.feedback', key=self.address, interval=1, change=(a, b),
+                         host=self.address, reported=self.feedback, commanded=self.commanded,
+                         limits=limits, pending=self._coyote_pending,
+                         over_limit=any(self.feedback[c] > limits[c] for c in ('A', 'B')))
             if self.model == 'coyote3' and self._coyote_pending and data[1] == self._coyote_pending[0]:
                 self._coyote_pending = None
             if self.model == 'opossum' and self.display_supported and self.connected:
@@ -87,7 +98,16 @@ class BLEHost:
             if not response and ('write-without-response' not in char.properties
                                  or len(data) > char.max_write_without_response_size):
                 raise ValueError('设备不支持此蓝牙写入长度。')
-        await asyncio.wait_for(self.client.write_gatt_char(characteristic, data, response=response), 2)
+        output_trace('ble.tx', key=(self.address, characteristic, data[0] if data else None),
+                     interval=1, change=bytes(data[:4]) if characteristic in (WRITE_UUID, V2_STRENGTH_UUID) else None,
+                     host=self.address, model=self.model, characteristic=characteristic,
+                     response=response, raw=bytes(data).hex(), commanded=self.commanded)
+        try:
+            await asyncio.wait_for(self.client.write_gatt_char(characteristic, data, response=response), 2)
+        except Exception as exc:
+            output_trace('ble.write_error', host=self.address, characteristic=characteristic,
+                         raw=bytes(data).hex(), error=repr(exc))
+            raise
         from srv.diagnostics import record_latency
         milliseconds = record_latency(f'ble.{self.kind}.gatt_write', started)
         self.communication_latency = {
@@ -105,6 +125,8 @@ class BLEHost:
             logger.warning('负鼠屏幕更新不可用：{}', exc)
 
     async def connect(self):
+        output_trace('ble.connecting', host=self.address, kind=self.kind,
+                     model=self.model, limits=self.limits())
         started = time.perf_counter()
         self.communication_latency = None
         self.reported_strength = {'A': None, 'B': None}
@@ -154,25 +176,36 @@ class BLEHost:
             from srv.diagnostics import record_latency
             record_latency(f'ble.{self.kind}.connect_and_initialize', started)
             logger.info('蓝牙连接就绪：{} {}，通道上限 {}，无需 App。', self.kind, self.model, self.limits())
-        except BaseException:
+            output_trace('ble.connected', host=self.address, kind=self.kind,
+                         model=self.model, limits=self.limits())
+        except BaseException as exc:
+            output_trace('ble.connect_failed', host=self.address, model=self.model, error=repr(exc))
             await self.close()
             raise
 
     async def _write_output(self, a, b, target, force=False):
+        limits = self.limits()
+        target = {c: min(target[c], limits[c]) for c in ('A', 'B')}
         if self.model == 'coyote3':
             now = time.monotonic()
             needs_report = force or target != self.commanded or any(self.reported_strength[c] != target[c] for c in ('A', 'B'))
             pending = self._coyote_pending
-            zero_override = any(target[c] == 0 and self.commanded[c] != 0 for c in ('A', 'B'))
-            request = needs_report and (pending is None or now - pending[1] >= 0.5 or zero_override or force)
+            decrease = any(target[c] < self.commanded[c] for c in ('A', 'B'))
+            request = needs_report and (pending is None or now - pending[1] >= 0.5 or decrease or force)
             sequence = 0
             change = pending is None or request
             if request:
+                output_trace('ble.strength_request', host=self.address, target=target,
+                             commanded=self.commanded, reported=self.reported_strength,
+                             limits=limits, force=force, decrease=decrease,
+                             previous_pending=pending,
+                             pending_age_ms=round((now - pending[1]) * 1000, 2) if pending else None)
                 self._coyote_sequence = self._coyote_sequence % 15 + 1
                 sequence = self._coyote_sequence
                 self._coyote_pending = (sequence, now)
             # Keep delivering waveforms while waiting for B1, but don't queue
             # another positive strength change until acknowledged or timed out.
+            # Decreases, including a newly lowered cap, must take effect now.
             if not change:
                 target = dict(self.commanded)
             await self._write(coyote_packet(a, b, target['A'], target['B'], sequence, change))
@@ -203,6 +236,12 @@ class BLEHost:
                       for c, (f, stamp) in self.frames.items()}
             limits = self.limits()
             target = {c: limits[c] if any(frame_bytes(frames[c])[4:]) else 0 for c in ('A', 'B')}
+            output_trace('ble.output', key=self.address, interval=1,
+                         change=(target['A'], target['B'], limits['A'], limits['B']),
+                         host=self.address, target=target, limits=limits,
+                         commanded=self.commanded, reported=self.reported_strength,
+                         frame_age_ms={c: round((now - stamp) * 1000, 1) if stamp else None
+                                       for c, (_, stamp) in self.frames.items()}, frames=frames)
             await self._write_output(frames['A'], frames['B'], target)
 
     async def _run(self):
@@ -214,6 +253,8 @@ class BLEHost:
             raise
         except Exception as exc:
             self.error = str(exc)
+            output_trace('ble.output_error', host=self.address, error=repr(exc),
+                         commanded=self.commanded, reported=self.reported_strength)
             logger.warning('蓝牙 {} 输出失败：{}', self.kind, exc)
             await self.close()
 
@@ -229,11 +270,13 @@ class BLEHost:
         self.settings = settings
         if old_limits == self.limits():
             return
-        await self.tick()
+        output_trace('ble.limits_changed', host=self.address, kind=self.kind,
+                     previous=old_limits, current=self.limits(), commanded=self.commanded)
         if self.connected and self.model == 'coyote3':
             limits = self.limits()
             async with self.lock:
                 await self._write(coyote_limits(limits['A'], limits['B']))
+        await self.tick()
 
     async def close(self):
         self._closing = True

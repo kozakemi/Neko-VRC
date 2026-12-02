@@ -1019,6 +1019,7 @@ class V4ConnectionStateTests(unittest.IsolatedAsyncioTestCase):
 
     def make_connection(self):
         connection = object.__new__(DGV4Connection)
+        connection.uuid = 'test-v4'
         connection.devices = {}
         connection.device_states = {}
         connection._attached_at = time.perf_counter()

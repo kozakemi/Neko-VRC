@@ -1072,6 +1072,14 @@ def config_init(config_dir=None, log_dir=None):
     if log_error is not None:
         logger.warning('程序目录日志不可写，已回退：{}（{}）', RUN_LOG_PATH, log_error)
     logger.info('运行日志：{}', RUN_LOG_PATH)
+    from srv.output_trace import configure_output_trace, output_trace
+    try:
+        trace_path = configure_output_trace(RUN_LOG_PATH.parent)
+        output_trace('config.initial', connections=SETTINGS.get('connections'),
+                     channels=SETTINGS_BASIC.get('dglab3'))
+        logger.info('输出诊断日志：{}', trace_path)
+    except OSError as exc:
+        logger.warning('无法创建输出诊断日志：{}', exc)
     if sys.stderr is not None:
         logger.add(sys.stderr, level=SETTINGS.get('log_level', 'INFO'))
     return SETTINGS, SETTINGS_BASIC
