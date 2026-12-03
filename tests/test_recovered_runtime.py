@@ -70,3 +70,28 @@ class ValidationTests(unittest.TestCase):
         for value in (None, -1, 201, True, 2.5, '30'):
             guard.observe(value, 2.2, 3)
             self.assertEqual(guard.reported, 30)
+
+    def test_playlist_and_depth_envelope(self):
+        from srv.waveform_playback import WaveformPlayer
+        from srv.depth_curve import map_depth_to_strength
+        player = WaveformPlayer()
+        player.configure({'mode':'playlist','items':[{'id':'a'}, {'id':'b'}], 'duration_seconds':10}, 'fixed')
+        self.assertEqual(player.current, 'a')
+        player.advance(15, False)
+        self.assertEqual(player.current, 'a')
+        player.advance(10, True)
+        self.assertEqual(player.current, 'b')
+        self.assertEqual(map_depth_to_strength(0, (100,100,100,100,100,100)), 0)
+        self.assertAlmostEqual(map_depth_to_strength(.5), .5)
+
+    def test_launcher_registration_rejects_corrupt_fields_preserving_file(self):
+        from pathlib import Path
+        from srv.steamvr_launcher import registration
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'steamvr/launcher-registration.json'
+            path.parent.mkdir()
+            for value in ('{}', '{"driver":1,"runtime":"a","executable":"b"}'):
+                path.write_text(value)
+                with self.assertRaises(ValueError):
+                    registration(directory)
+                self.assertEqual(path.read_text(), value)

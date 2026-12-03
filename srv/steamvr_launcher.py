@@ -94,11 +94,10 @@ def registration(config_dir):
     try:
         record = json.loads(path.read_text(encoding='utf-8-sig'))
         def valid(item):
-            return isinstance(item, dict) and all((item[key] for key in ('driver', 'runtime', 'executable') if not isinstance(item.get(key), str)))
+            return isinstance(item, dict) and all(isinstance(item.get(key), str) and item[key] for key in ('driver', 'runtime', 'executable'))
 
-        if valid(record) and isinstance(record.get('retired', []), list):
-            if not all((valid(item) for item in record.get('retired', []))):
-                raise ValueError('invalid registration record')
+        if not valid(record) or not isinstance(record.get('retired', []), list) or not all(valid(item) for item in record.get('retired', [])):
+            raise ValueError('invalid registration record')
         return record
     except FileNotFoundError:
         return {}
