@@ -50,6 +50,15 @@ foreach (var path in Directory.EnumerateFiles(source, "*.xaml", SearchOption.All
         int aliases = sourceTree.DescendantsAndSelf().Count(e => e.Name.LocalName == "StaticResource" && e.Attribute(x + "Key") is not null);
         if (allInstructions.Count(i => i.Opcode == Xbf2Opcode.ProvideStaticResourceValue) < aliases)
             throw new InvalidDataException("Static resource aliases must resolve before dictionary insertion: " + relative);
+        if (relative.Replace('\\', '/') == "Views/PlaybackPage.xaml")
+        {
+            // These bounds previously decoded as strings and loaded Maximum=0 at runtime.
+            foreach (var bound in new[] { (Property: 931u, Value: 300f), (Property: 932u, Value: 10f) })
+                if (!allInstructions.Any(i => i.Opcode == Xbf2Opcode.SetValueConstant &&
+                        i.PropertyReference is { IsTrusted: true } property && property.ObjectId == bound.Property &&
+                        i.Constant is { Type: Xbf2ConstantType.Float, Data: float value } && value == bound.Value))
+                    throw new InvalidDataException("Playlist slider must retain typed numeric bounds");
+        }
         var peer = instructions.FindIndex(i => i.Opcode == Xbf2Opcode.CheckPeerType);
         var create = instructions.FindIndex(i => i.Opcode == Xbf2Opcode.CreateTypeBeginInit);
         if (peer < 0 || create <= peer) throw new InvalidDataException("Root peer order lost: " + relative);

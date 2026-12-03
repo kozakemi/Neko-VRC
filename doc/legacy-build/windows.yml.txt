@@ -1,8 +1,8 @@
-name: Recovered v2.0.3 build and tests
+name: Windows build and tests
 
 on:
   push:
-    branches: [codex/recover-v2.0.3]
+    branches: [main]
     tags: ['v*']
   pull_request:
     branches: [main]
@@ -30,13 +30,13 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@v6
         with:
-          python-version: '3.10'
+          python-version: '3.12'
           cache: pip
           cache-dependency-path: requirements.txt
       - name: Install dependencies
         run: python -m pip install -r requirements.txt
       - name: Run regression suite
-        run: python -m unittest tests.test_recovery_source tests.test_output_trace tests.test_recovered_runtime tests.test_recovered_envelopes tests.test_recovered_world_bridge tests.test_core.ShockHandlerTests.test_stale_query_cannot_override_udp_hot_save_or_avatar_reset -v
+        run: python -m unittest discover -s tests -v
 
   package:
     name: WinUI and installer
@@ -49,7 +49,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@v6
         with:
-          python-version: '3.10'
+          python-version: '3.12'
           cache: pip
           cache-dependency-path: |
             requirements.txt
@@ -79,13 +79,13 @@ jobs:
           if ($process.ExitCode -ne 0) { throw 'Inno Setup installation failed' }
           "ISCC_PATH=$destination\ISCC.exe" >> $env:GITHUB_ENV
       - name: Build and validate WinUI package
-        run: ./build-recovered.ps1
+        run: ./build-winui.ps1
       - name: Build and validate installer
-        run: ./build-recovered-installer.ps1 -SkipAppBuild -ISCC $env:ISCC_PATH
+        run: ./build-installer.ps1 -SkipAppBuild -ISCC $env:ISCC_PATH
       - name: Upload packages and checksums
         uses: actions/upload-artifact@v4
         with:
-          name: Neko-VRC-recovered-win-x64-${{ github.sha }}
+          name: Neko-VRC-win-x64-${{ github.sha }}
           path: |
             products/v*/Neko-VRC-Setup-v*-win-x64.exe
             products/v*/Neko-VRC-WinUI-v*-win-x64.zip

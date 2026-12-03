@@ -287,7 +287,12 @@ internal static class Xbf2Compiler
 
         if (propertyName == "VisualStateGroups" && declaringType.LocalName == "VisualStateManager")
         {
-            WriteVisualStateRuntimeData(propertyElement, metadata, writer);
+            // Materialize the groups eagerly. Empty optimized state tables hide named
+            // states from GoToState even when an entire-collection fallback is present.
+            writer.Add(Xbf2Opcode.PushScopeGetValue, propertyElement, propertyReference: property);
+            foreach (XElement group in childElements)
+                WriteObjectWithAttachment(group, metadata, writer, () => writer.Add(Xbf2Opcode.AddToCollection, group));
+            writer.Add(Xbf2Opcode.PopScope, propertyElement);
             EndCondition(conditional, propertyElement, writer);
             return;
         }
