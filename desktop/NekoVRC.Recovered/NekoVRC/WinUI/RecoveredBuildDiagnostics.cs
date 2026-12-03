@@ -36,6 +36,15 @@ internal static class RecoveredBuildDiagnostics
         string mode = App.Arguments.Length == 2 ? App.Arguments[0] : "";
         if (!mode.StartsWith("--probe-", StringComparison.Ordinal)) return false;
         Record("Starting probe " + mode);
+        if (mode.StartsWith("--probe-main-", StringComparison.Ordinal))
+        {
+            var main = new MainWindow();
+            main.PrepareLayoutProbe(mode);
+            probe = main;
+            probe.Activate();
+            _ = FinishProbe();
+            return true;
+        }
         probe = new Window();
         var grid = new Microsoft.UI.Xaml.Controls.Grid();
         switch (mode)

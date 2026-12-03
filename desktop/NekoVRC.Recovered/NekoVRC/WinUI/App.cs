@@ -40,7 +40,10 @@ public class App : Application, IXamlMetadataProvider
 				bool flag2;
 				switch (Arguments[0])
 				{
-				case "--probe-empty":
+				case "--probe-main-full":
+                case "--probe-main-plain-breadcrumb":
+                case "--probe-main-no-backdrop":
+                case "--probe-empty":
                 case "--probe-title":
                 case "--probe-navigation":
                 case "--probe-breadcrumb":

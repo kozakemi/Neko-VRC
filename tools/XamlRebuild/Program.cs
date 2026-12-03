@@ -19,6 +19,14 @@ foreach (var path in Directory.EnumerateFiles(source, "*.xaml", SearchOption.All
     {
         var document = XbfDocumentReader.Read(binary);
         var instructions = ((Xbf2NodeData)document.Nodes).Substreams[0].Decode().Instructions;
+        var allInstructions = ((Xbf2NodeData)document.Nodes).Substreams.SelectMany(stream => stream.Decode().Instructions).ToArray();
+        var sourceTree = XElement.Parse(text);
+        int bindings = sourceTree.DescendantsAndSelf().Count(e => e.Name.LocalName == "Binding");
+        if (allInstructions.Count(i => i.Opcode == Xbf2Opcode.SetValueFromMarkupExtension) < bindings)
+            throw new InvalidDataException("Binding values must be provided to target properties: " + relative);
+        int aliases = sourceTree.DescendantsAndSelf().Count(e => e.Name.LocalName == "StaticResource" && e.Attribute(x + "Key") is not null);
+        if (allInstructions.Count(i => i.Opcode == Xbf2Opcode.ProvideStaticResourceValue) < aliases)
+            throw new InvalidDataException("Static resource aliases must resolve before dictionary insertion: " + relative);
         var peer = instructions.FindIndex(i => i.Opcode == Xbf2Opcode.CheckPeerType);
         var create = instructions.FindIndex(i => i.Opcode == Xbf2Opcode.CreateTypeBeginInit);
         if (peer < 0 || create <= peer) throw new InvalidDataException("Root peer order lost: " + relative);

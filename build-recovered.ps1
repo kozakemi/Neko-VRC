@@ -69,7 +69,8 @@ try {
     }
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'assets/openvr/win64/openvr_api.dll') -Destination $releaseDir
     if (-not $SkipValidation) {
-        foreach ($testMode in @('--probe-empty', '--probe-title', '--probe-navigation', '--probe-guide', '--probe-breadcrumb', '--smoke-test', '--smoke-test-close')) {
+        $probeFailures = @()
+        foreach ($testMode in @('--probe-empty', '--probe-title', '--probe-navigation', '--probe-guide', '--probe-breadcrumb', '--probe-main-full', '--probe-main-plain-breadcrumb', '--probe-main-no-backdrop', '--smoke-test', '--smoke-test-close')) {
             $testProfile = Join-Path $PSScriptRoot ('.validation\winui-package-' + [guid]::NewGuid().ToString('N'))
             $testProcess = Start-Process -FilePath (Join-Path $releaseDir 'Neko-VRC.exe') -ArgumentList $testMode, ('"' + $testProfile + '"') -WindowStyle Hidden -PassThru
             if (-not $testProcess.WaitForExit(120000)) {
@@ -81,11 +82,14 @@ try {
                     Write-Host $_.FullName
                     Get-Content -LiteralPath $_.FullName -Tail 40
                 }
+                if ($testMode.StartsWith('--probe-')) { $probeFailures += $testMode; continue }
                 throw "Packaged WinUI integration test failed (exit $($testProcess.ExitCode)); see $testProfile"
             }
+            Write-Host $testMode
             Get-Content -LiteralPath (Join-Path $testProfile 'result.txt')
         }
     }
+    if ($probeFailures.Count -gt 0) { throw ("Layout probes failed: " + ($probeFailures -join ", ")) }
     $archive = Join-Path $productRoot "Neko-VRC-WinUI-v$releaseVersion-win-x64.zip"
     # Never ship runtime logs from a user running the unpackaged product.
     # Keep those files in place; exclude them only from the distributable ZIP.

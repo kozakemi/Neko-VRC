@@ -17,7 +17,7 @@ python -m venv .venv
 ./build-recovered-installer.ps1 -SkipAppBuild -ISCC path/to/ISCC.exe
 ```
 
-恢复前端项目为 `desktop/NekoVRC.Recovered/Neko-VRC.csproj`，后端由 `neko_recovered.spec` 从当前 Python 源码构建。旧的 `build-winui.ps1` 仍针对公开源码前端，不能代替恢复构建脚本。
+恢复前端项目为 `desktop/NekoVRC.Recovered/Neko-VRC.csproj`，后端由 `neko_recovered.spec` 从当前 Python 源码构建。兼容入口 `build-winui.ps1` 与 `build-installer.ps1` 也转到恢复构建流程，避免意外构建旧 2.0.1 前端。旧脚本和 spec 的原文保存在 `doc/legacy-build/`，旧前端项目仍保留供对照。
 
 工作流 `.github/workflows/recovered.yml` 执行恢复回归、原生驱动编译、XAML 连接标识校验、应用启动/关闭测试及安装包验证；失败时保留诊断。
 

@@ -488,6 +488,13 @@ public sealed class MainWindow : Window, IComponentConnector
         }
     }
 
+    internal void PrepareLayoutProbe(string mode)
+    {
+        Root.Loaded -= RootLoaded;
+        if (mode == "--probe-main-plain-breadcrumb") HeaderBreadcrumb.Resources = new ResourceDictionary();
+        if (mode == "--probe-main-no-backdrop") SystemBackdrop = null;
+    }
+
 	private async void RootLoaded(object sender, RoutedEventArgs e)
 	{
 		if (_loaded)

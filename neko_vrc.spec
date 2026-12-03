@@ -11,7 +11,7 @@ from xml.etree import ElementTree
 
 # Keep the packaged backend's Windows version in sync with the default frontend.
 version = ElementTree.parse(
-    Path(SPECPATH) / 'desktop/NekoVRC.WinUI/NekoVRC.WinUI.csproj',
+    Path(SPECPATH) / 'desktop/NekoVRC.Recovered/Neko-VRC.csproj',
 ).findtext('./PropertyGroup/Version')
 version_parts = tuple(int(part) for part in version.split('.'))
 file_version = (version_parts + (0, 0, 0, 0))[:4]
