@@ -69,9 +69,9 @@ class WorldGameBridge:
     def select_wallet(self, wallet):
         self.wallet = wallet
         values = self.accounts.get(wallet, [0, 0])
-        if isinstance(values, list) and len(values) == 2:
-            if any((v < 0 for v in values if type(v) in (int, float) if math.isfinite(v))):
-                values = [0, 0]
+        if (not isinstance(values, list) or len(values) != 2
+                or any(type(v) not in (int, float) or not math.isfinite(v) or v < 0 for v in values)):
+            values = [0, 0]
         self.reward, self.seconds = values
 
     def allowed(self):
@@ -132,15 +132,13 @@ class WorldGameBridge:
             return False
         try:
             p = json.loads(line.split(MARKER, 1)[1])
-            if p.get('v') != 2 or p.get('service') != getattr(self.runtime, 'world_service_session', None):
+            if not isinstance(p, dict) or p.get('v') != 2 or p.get('service') != getattr(self.runtime, 'world_service_session', None):
                 return False
             if type(p.get('ts')) not in (int, float) or not abs(time.time() * 1000 - p['ts']) < 4000:
                 return False
             scope, context, kind = p['scope'], p['context'], p['kind']
-            if isinstance(scope, str):
-                if 8 <= len(scope) <= 100:
-                    if not isinstance(context, str) or len(context) > 180:
-                        return False
+            if not isinstance(scope, str) or not 8 <= len(scope) <= 100 or not isinstance(context, str) or len(context) > 180:
+                return False
             if scope in self.revoked:
                 return False
             if kind == 'cancel':
@@ -153,12 +151,8 @@ class WorldGameBridge:
                 return False
             if kind == 'lease':
                 wallet = p.get('wallet')
-                if isinstance(wallet, str):
-                    if 8 <= len(wallet):
-                        if not len(wallet) <= 100:
-                            return False
-                            len(scope)
-                            return False
+                if not isinstance(wallet, str) or not 8 <= len(wallet) <= 100:
+                    return False
                 if scope != self.scope or wallet != self.wallet:
                     await self.cancel()
                     if self.scope:
@@ -175,25 +169,15 @@ class WorldGameBridge:
             if kind != 'play' or scope != self.scope or context != self.context or time.monotonic() >= self.lease_until:
                 return False
             seq, steps = p['seq'], p['steps']
-            if type(seq) is int:
-                if self.accepted < seq:
-                    if not seq <= 2147483647:
-                        return False
-                        return False
-            if isinstance(steps, list):
-                if 1 <= len(steps) <= 5:
-                    if self.queue.full():
-                        return False
+            if type(seq) is not int or not self.accepted < seq <= 2147483647:
+                return False
+            if not isinstance(steps, list) or not 1 <= len(steps) <= 5 or self.queue.full():
+                return False
             for step in steps:
-                if isinstance(step, list) and len(step) == 2:
-                    if any((type(x) is not int for x in step)):
-                        return False
-                if 0 <= step[0] <= 10000:
-                    if 0 <= step[1]:
-                        if not step[1] <= 9000:
-                            return False
-                            return False
-            if sum((s[1] for s in steps)) > 30000:
+                if (not isinstance(step, list) or len(step) != 2 or any(type(x) is not int for x in step)
+                        or not 0 <= step[0] <= 10000 or not 0 <= step[1] <= 9000):
+                    return False
+            if sum(s[1] for s in steps) > 30000:
                 return False
             self.accepted = seq
             if not self.connected():
@@ -222,18 +206,7 @@ class WorldGameBridge:
                     end = time.monotonic() + ms / 1000
                     while time.monotonic() < end:
                         if not self.allowed() or self.runtime.router.paused or time.monotonic() >= self.lease_until or not self.connected():
-                            if not self.cooperative:
-                                for h in self.handlers():
-                                    h.world_exclusive = False
-                                    h.depth_current_strength = 0
-                                    h.map_event_until = 0
-                                    try:
-                                        await self.clear()
-                                    finally:
-                                        self.busy = False
-                                        self.done_seq = self.accepted
-                                        self.persist()
-                                        self.publish()
+                            return
                         outputs = []
                         caps = self.caps()
                         if scale:
@@ -267,7 +240,6 @@ class WorldGameBridge:
                                 self.seconds += dt
                                 self.publish()
                     await self.clear()
-                continue
                 self.done_seq = seq
                 self.publish()
         finally:
@@ -276,13 +248,13 @@ class WorldGameBridge:
                     h.world_exclusive = False
                     h.depth_current_strength = 0
                     h.map_event_until = 0
-                    try:
-                        await self.clear()
-                    finally:
-                        self.busy = False
-                        self.done_seq = self.accepted
-                        self.persist()
-                        self.publish()
+            try:
+                await self.clear()
+            finally:
+                self.busy = False
+                self.done_seq = self.accepted
+                self.persist()
+                self.publish()
 
     def _close_reader(self):
         with self._reader_lock:

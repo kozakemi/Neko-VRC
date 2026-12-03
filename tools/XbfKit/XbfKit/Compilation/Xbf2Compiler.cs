@@ -352,7 +352,9 @@ internal static class Xbf2Compiler
             && value.Attribute(XName.Get("Key", XamlNamespaces.Xaml)) is null)
         {
             // An explicitly supplied dictionary replaces Resources; it isn't a keyed item.
-            WriteObjectWithAttachment(value, metadata, writer, () => writer.Add(Xbf2Opcode.SetValue, value, propertyReference: property));
+            Xbf2Opcode assignment = metadata.IsMarkupExtensionType(BaseName(value.Name))
+                ? Xbf2Opcode.SetValueFromMarkupExtension : Xbf2Opcode.SetValue;
+            WriteObjectWithAttachment(value, metadata, writer, () => writer.Add(assignment, value, propertyReference: property));
         }
         else
         {
