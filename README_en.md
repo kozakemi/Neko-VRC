@@ -6,7 +6,7 @@
 
 > This document is translated by AI.
 
-Current version: **v2.0.1**. Installer and portable builds include WinUI 3, isolated waveform libraries, direct Bluetooth, four independent channel triggers and OSCQuery reading. The screenshots above show the older frontend.
+Current version: **v2.0.3**. Installer and portable builds include WinUI 3, isolated waveform libraries, direct Bluetooth, four independent channel triggers and OSCQuery reading. The screenshots above show the older frontend.
 
 A small tool that reads SPS/OGB penetration depth from VRChat OSC and controls either a Coyote DG-LAB 3.0 or an Opossum vibration controller.
 
@@ -28,9 +28,11 @@ Our VRChat Group: [ShockingVRC https://vrc.group/SHOCK.2911](https://vrc.group/S
 
 - **General:** Light / Dark / System appearance (applied and saved immediately without Save), Chatbox, background operation, and SteamVR auto-start. OSCQuery lets VRChat discover the service without extra OSC relay software.
 - **Coyote settings:** independent A/B sources, waveform, and strength limit for each channel. The first choice, Pure (纯粹), is the new-profile default: a constant envelope follows the calculated ratio without preset modulation, retaining the required device pulse format and existing caps. Saved waveform choices are preserved.
-- **Opossum settings:** independent A/B sources, official Opossum waveform, and strength limit for each channel.
-- **Runtime Debug:** only calculated and device-reported strengths for Coyote/Opossum channels. Unchanged values are not repeated, and new entries automatically scroll to the bottom. Missing device feedback is labeled explicitly. Connection and battery status remain on device settings pages.
+- **Opossum settings:** independent A/B sources, official Opossum waveforms, a Pure constant envelope without preset intensity variation, and strength limits. Existing defaults are preserved; existing libraries can add Pure to the channel dropdown list.
+- **Runtime Debug:** target strength, response output and device feedback only. Unchanged values are not repeated, and new entries automatically scroll to the bottom. Missing feedback is labeled explicitly. Connection and battery status remain on device settings pages.
 - **Copyright:** project and code sources, frontend contributors, and the open-source license.
+
+Most settings include one-sentence hover help while sliders retain their value tips. The General page can reopen a five-step beginner guide covering connections, OSC parameters, channels, calculated intensity and Chatbox. Fresh profiles show the guide; upgrades do not force it. Progress is saved without automatically connecting devices or changing intensity settings.
 
 The right-chevron **General → Waveform library** card opens a subpage with isolated Coyote and Opossum libraries. Click the parent title to return; there is no separate back button. Multi-select and drag items between the library and channel dropdown list; reorder the right-hand list by dragging. Edits save immediately without reconnecting. Selecting an item plays a scrolling amplitude histogram from exact 25 ms samples, with an independent preview pause control; it never drives hardware. Import ZIP archives, folders, or one/multiple `.pulse` files; duplicate content is skipped and reported. Switch a channel away from a waveform before removing it from the list.
 
@@ -38,7 +40,15 @@ The sample archive contains Coyote App waveforms, not Opossum waveforms. Opossum
 
 Only one DG-LAB APP connection is accepted, but every supported Coyote and Opossum slot reported by that APP is controlled concurrently.
 
-Each channel groups triggers into depth/zone, PCS/LMS fallback, and parameter/map columns. Its 0–200 cap slider and input are synchronized. A thicker blue level inside the native Slider track shows calculated strength, not instantaneous waveform amplitudes or hardware feedback; the A/B heading shows the source and calculated value. For multiple matching hosts it shows the maximum calculated level under their individual caps. Paused/disconnected output shows zero.
+Each channel has an expandable settings card and independent trigger switches. Its 0–200 integer cap slider and input stay synchronized. The thicker blue level and integer channel heading show calculated intensity, including active random and gradual additions, rather than instantaneous waveform amplitude or physical stimulation. Multiple matching hosts show the largest calculated value; paused/disconnected channels show zero.
+
+Each device kind has an optional **A/B channel sync** switch. It copies all A settings to B, keeps subsequent edits synchronized, and locks B editing until sync is disabled. Only configuration is shared; host/channel random state remains independent.
+
+Each channel has a **depth/speed weight** slider (sum 100%, default 100% depth), optional **random additions**, and **gradual increments** (both off by default). Dual-thumb sliders select inclusive integer ranges. Timers accumulate active control-output time; earned increments decay during accumulated idle time. Additions can exceed the manual cap, but never the device cap, and do not generate output without a trigger. This measures software control output, not physical circuit continuity. See [channel controls](doc/channel-controls.md).
+
+**Self trigger** defaults on. Disabling it excludes explicitly identified Self socket, plug and OGB touch signals while preserving Others. Legacy TPS and aggregate PCS/LMS inputs do not expose ownership and cannot be separated.
+
+The **Panel** expander is the second-to-last item on each channel's custom-parameters page, off by default. Its 5×3 grid maps fifteen SoundPad buttons to no action, ±5, reset, held fire, long-press Chatbox toggle, or a waveform from this device's ordinary dropdown. Attachment, panel and map sources calculate independently, then merge by maximum. Time response, motion gain, random additions and gradual increments apply only to real socket/plug depth, excluding PCS/LMS and ordinary parameters. See [panel protocol and source mixing](doc/panel-sources.md).
 
 All editable settings apply/save automatically. Invalid text keeps the last valid configuration and displays an error; corrected input applies automatically. Cap/waveform edits preserve depth and trigger edits invalidate only affected inputs. Manual YAML changes still require reopening the application.
 
@@ -46,11 +56,19 @@ Each device kind has exactly one selected output route. App/Bluetooth mixed oper
 
 The window defaults to 940 × 640, with a DPI-scaled minimum of 880 × 640. One pause/play icon button matches the waveform preview controls and follows confirmed backend state; pause remains available during slow operations. It appears after status, parameter hint and Avatar name. There is no Save button. QR and connection actions stay in their original cards. Compact layout, native page transitions and navigation indicator animations are retained. Exiting hides the window immediately while valid settings flush and backend cleanup completes; close-to-tray behavior is preserved.
 
+Each channel has its own **Mapping curve** editor. Six points at fixed input depths of 0, 20, 40, 60, 80 and 100% move vertically only, with values shown on hover or drag. New profiles start linear; **Restore linear** resets the curve. Edits apply/save immediately. Socket/plug depth is mapped to a cap fraction and then compared with independently calculated panel/map sources. An idle target is zero. Map events bypass depth mapping and time response, retaining a pure carrier.
+
+Dynamic response and joint motion gain are the default algorithm, with no separate enable switch. The mapping-curve subpage shows all response settings directly with aligned sliders only. Rise/fall times and maximum boost use single thumbs; frequency and stroke thresholds each share a dual-thumb range, with read-only values and endpoint/unit tooltips. Adjust rise/fall times and motion thresholds, preview the dashed target versus solid output, or restore defaults without expanding a section. Both times default to 0.3 seconds to reach 90% of a change. Valid zero input releases smoothly; pause, lost input or disconnect clears immediately. Complete socket/plug cycles between 1–2 Hz and strokes between 10–40% jointly add up to 10% temporary gain without accumulating or changing the saved cap. App/device limits remain enforced. Jitter, repeated OSC messages and PCS/LMS/map inputs do not generate motion gain. Boost release is smooth; an explicit cap reduction clamps immediately. Settings are independent for all four channels and existing depth curves survive migration.
+
 ### Start with SteamVR
 
-The **Start with SteamVR** checkbox uses an OpenVR application manifest. Start SteamVR before changing the option; it applies automatically. The manifest is stored under `%APPDATA%\Neko-VRC\steamvr\`.
+The **Start with SteamVR** switch controls both auto-launch and the **Neko-VRC SteamVR dashboard panel** without requiring SteamVR to be running. Setup has a SteamVR launch-support page with automatic path detection, manual selection, and an optional auto-launch checkbox. Upgrades preserve the current preference; new profiles default to off.
 
-This feature does not use Windows login startup and does not launch or poll for SteamVR. Failed changes restore the last successfully saved toggle state without automatic retries. A newly registered manifest may require a SteamVR restart; the toggle remains off until activation is confirmed, and you can enable it again after restarting SteamVR.
+The dark dashboard focuses on one device at a time. It shows calculated strengths, sources and connection details, and supports channel limits, channel toggles, Chatbox and pause/resume. Each device has its own **A/B sync** switch: all A settings continuously copy to B, and B editing is locked. The panel shares the desktop settings model and immediate saves; it also works while the window is hidden in the tray. Advanced configuration stays on the desktop. See [panel implementation and validation](doc/steamvr-panel-design.md).
+
+Setup registers a launch-only external driver in the application directory using SteamVR's official `vrpathreg adddriver`. The driver reads `%APPDATA%\Neko-VRC\steamvr\launch.ini` when SteamVR starts and launches the application only if enabled and not already running. It exposes no tracked devices, controls no hardware and does not block standby. The switch can also be disabled offline. This does not use Windows login startup or start SteamVR itself. The dashboard registers once the runtime is available.
+
+Driver updates use separate content directories, allowing a loaded old DLL to finish its current session. Uninstall removes only this application's registration and disables its corresponding launch record, preserving user settings, waveforms and logs. Native driver builds require Visual Studio C++ Build Tools with the x64 tools and Windows SDK. Silent setup leaves SteamVR unchanged unless `/STEAMVRDIR="path/to/SteamVR"` is supplied; `/STEAMVRENABLED=1` enables auto-launch and `=0` installs support only. `/NOSTEAMVR=1` skips launch support.
 
 ## Configuration location
 
@@ -78,9 +96,9 @@ Build on Windows with .NET 10 SDK, Windows SDK 10.0.26100.0 and Python dependenc
 powershell -ExecutionPolicy Bypass -File build-winui.ps1
 ```
 
-Recommended: run `Neko-VRC-Setup-v2.0.1-win-x64.exe`. It installs per-user under `%LOCALAPPDATA%\Programs\Neko-VRC` without administrator access, with a Start menu entry and an optional desktop shortcut. Alternatively distribute the complete portable x64 directory `products/v2.0.1/Neko-VRC-WinUI-win-x64/`, or its `products/v2.0.1/Neko-VRC-WinUI-v2.0.1-win-x64.zip` archive. Final products are versioned under `products/`; backend intermediates remain under `build/`. Copying only the frontend EXE is not supported.
+Recommended: run `Neko-VRC-Setup-v2.0.3-win-x64.exe`. It installs per-user under `%LOCALAPPDATA%\Programs\Neko-VRC` without administrator access, with a Start menu entry and an optional desktop shortcut. Alternatively distribute the complete portable x64 directory `products/v2.0.3/Neko-VRC-WinUI-win-x64/`, or its `products/v2.0.3/Neko-VRC-WinUI-v2.0.3-win-x64.zip` archive. Final products are versioned under `products/`; backend intermediates remain under `build/`. Copying only the frontend EXE is not supported.
 
-Build installers with [Inno Setup 6.7.3+](https://jrsoftware.org/isdl.php) and `powershell -ExecutionPolicy Bypass -File build-installer.ps1`. Use `-ISCC` for an explicit compiler path or `-SkipAppBuild` to reuse the current version. The script produces the setup EXE and `SHA256SUMS.txt` and tests installation, payload integrity, upgrade, installed UI and uninstall. Validation refuses to overwrite an existing installation. Setup never forcibly closes devices or applications. Configurations and waveform libraries in `%APPDATA%\Neko-VRC`, and runtime logs, are preserved on upgrade/uninstall. Disable SteamVR auto-launch before uninstalling. Binaries are not code-signed; Windows may show an unknown-publisher warning.
+The default `build-winui.ps1` command produces both the portable ZIP and installer, requiring [Inno Setup 6.7.3+](https://jrsoftware.org/isdl.php). Add `-SkipInstaller` for portable output only or `-ISCC` for an explicit compiler path. `build-installer.ps1 -SkipAppBuild` can reuse a current payload. Output includes the setup EXE and `SHA256SUMS.txt`. An existing installation is preserved: install/upgrade/uninstall validation is skipped while the build still completes. Setup never forcibly closes devices or applications. Configurations and waveform libraries in `%APPDATA%\Neko-VRC`, and runtime logs, are preserved on upgrade/uninstall. Uninstall automatically disables its owned launch record and removes its external-driver registration. Binaries are not code-signed; Windows may show an unknown-publisher warning.
 
 For source runs, build `desktop/NekoVRC.WinUI/NekoVRC.WinUI.csproj` with `-p:Platform=x64`, then launch `neko_vrc.py`. Native NavigationView, TitleBar and Toolkit settings cards follow the composition of [WSL Settings](https://github.com/microsoft/WSL/tree/master/src/windows/wslsettings) and [WinUI Gallery](https://github.com/microsoft/WinUI-Gallery). Navigation and content share a background, caption buttons are OS-rendered, and custom parameters are collapsed by default. See [third-party notices](THIRD-PARTY-NOTICES.txt).
 
@@ -92,11 +110,13 @@ In App mode, Coyote and Opossum share a DG-LAB 4 APP Socket V4 connection with i
 
 Each device channel has five independent source checkboxes. Only checked sources contribute to the maximum:
 
-- **SPS Socket penetration:** estimates depth from the selected `OGB/Orf/<zone>` Root/Tip values using the OGB algorithm.
-- **SPS Plug penetration:** reads `PenSelf/PenOthers` from the selected `OGB/Pen/<zone>`.
+- **Socket depth:** supports OGB/VFH Root/Tip, legacy direct depth, and TPS `Depth_In`.
+- **Plug depth:** supports OGB/VFH `PenSelf/PenOthers` and TPS `RootRoot`.
+
+All three parameter layouts (`OGB/`, `VFH/Zone/`, `TPS_Internal/`) are supported. The custom parameters page has a Touch / Frot switch and an independent maximum strength, defaulting to half the channel limit, with OGB close gates applied automatically. See [OGB compatibility](doc/ogb-compatibility.md).
 - **Extra parameters:** maps values through the legacy distance formula (default range `0..1`) and expires them after 0.5 seconds without an update.
-- **PCS:** always maps `/avatar/parameters/pcs/contact/proximity` through distance when enabled, competing with other enabled sources for the maximum.
-- **LMS:** uses `/avatar/parameters/lms/contact/proximity` as a distance fallback when the selected Plug depth is zero.
+- **PCS trigger:** always maps `/avatar/parameters/pcs/contact/proximity` through distance when enabled, competing with other enabled sources for the maximum.
+- **LMS trigger:** maps `/avatar/parameters/lms/contact/proximity` through distance and competes with attachment and other enabled sources for the maximum, regardless of Plug depth.
 
 Socket, Plug, and extra parameters/map events default to enabled for all channels. PCS and LMS default to disabled for both devices' A/B channels. This applies to new configurations and missing fields; explicitly saved choices are preserved. Either source can still be enabled per channel.
 
@@ -106,17 +126,17 @@ Socket and Plug can each target one named zone or **any currently active** zone.
 
 Availability checks use readable numeric parameters. Zone lists/counts include only complete same-zone, same-owner Root/Tip pairs or direct depth signals, excluding Touch/Frot, incomplete pairs and unreadable nodes. Socket depth availability does not suppress enabled PCS input. Fresh OSCQuery values supplement live OSC, expire after 0.5 seconds, and cannot restore output while paused.
 
-Waiting and availability hints appear once after the top service status, not under every channel. Missing depth suggests the available corresponding PCS/LMS fallback; if neither depth nor fallback exists, it reports no usable Socket/Plug parameters. Hints never change checkboxes automatically. Hover the question marks after PCS, LMS and parameter/map events for help.
+Waiting and availability hints appear once after the top service status, not under every channel. Missing depth suggests the available corresponding PCS/LMS trigger; if neither depth nor proximity parameters exist, it reports no usable Socket/Plug parameters. Hints never change switches automatically. Hover the question marks after PCS, LMS and parameter/map events for help.
 
 Turning LMS off in-game, zeroing it or letting it expire does not clear other valid SPS readings. Catalog changes remove individual missing signals, not entire depth calculators. Cheese map events use a constant Pure envelope under each device's independent cap, returning to the selected SPS waveform when the event ends.
 
-Your own Socket and Plug interactions are included automatically: the maximum of `Self` and `Others` wins. Enable `Avatar Self Interact` in VRChat and ensure the avatar outputs the corresponding OGB self-contact depth parameters. Attraction without a depth signal does not trigger output. See the [OGB setup guide](https://github.com/OscToys/osc.toys/blob/main/docs/20-getting-started.mdx).
+With the software Self switch enabled, your own Socket and Plug depths are included: the maximum of `Self` and `Others` wins. Enable `Avatar Self Interact` in VRChat and ensure the avatar outputs the corresponding OGB self-contact depth parameters. Attraction without a depth signal does not trigger output. See the [OGB setup guide](https://github.com/OscToys/osc.toys/blob/main/docs/20-getting-started.mdx).
 
-When LMS is checked, all selected Plug depths (`PenSelf/PenOthers`) must be zero for LMS to contribute. Its value is mapped through the channel's distance range (default `0..1`). Any positive Plug depth blocks LMS. Coyote can also enable LMS manually.
+When LMS is enabled, its value is mapped through the channel's distance range (default `0..1`) and competes with attachment and other enabled sources for the maximum. Positive Plug depth does not block LMS. Either device can enable it per channel.
 
 When PCS is checked, it always contributes through the channel's distance range, regardless of Socket depth availability or zone selection. The maximum across enabled sources wins. Unchecking PCS removes its contribution.
 
-PCS and LMS have independent checkboxes and expire after 0.5 seconds without updates. Disabling Socket or Plug preserves observations needed for fallback guards. Input changes invalidate only affected sources; cap/waveform changes preserve depth without reconnecting the APP.
+PCS and LMS have independent switches and expire after 0.5 seconds without updates. They do not depend on Socket/Plug depth, custom parameters or map events. Their self interaction follows avatar-side contact settings; the software Self switch does not filter these two inputs. Input changes invalidate only affected sources; cap/waveform changes preserve depth without reconnecting the APP.
 
 ## Configuration File Reference
 
@@ -147,8 +167,7 @@ settings:
 ## Model Parameter Configuration
 
 - The Avatar must expose compatible SPS/OGB parameters.
-- Socket paths start with `/avatar/parameters/OGB/Orf/`.
-- Plug paths start with `/avatar/parameters/OGB/Pen/`.
+- Socket/plug paths can use `OGB/Orf|Pen/`, `VFH/Zone/Orf|Pen/`, or `TPS_Internal/Orf|Pen/` under `/avatar/parameters/`.
 - The application extracts zones from VRChat's live OSCQuery `/avatar` parameter tree. `*` means any currently active zone; a specific zone ID is also accepted. If the list is empty, verify that VRChat OSC is enabled and the Avatar exposes compatible SPS/OGB parameters.
 
 ## Advanced Configuration Reference
@@ -179,7 +198,7 @@ osc: # OSC service configuration
   listen_host: 127.0.0.1 # If VRChat runs on another host, change to 0.0.0.0 and configure VRChat with the correct OSC startup command line parameters.
   listen_port: 9001
 version: v0.8 # Configuration file version
-web_server: # Web server configuration
+web_server: # Web server configuration; automatically uses a free port if occupied
   listen_host: 127.0.0.1 # If you need to open the web page for scanning from another host, change to 0.0.0.0
   listen_port: 8800
 ws: # WebSocket service configuration
@@ -190,7 +209,15 @@ ws: # WebSocket service configuration
 
 ### Chatbox and control API settings
 
-Chatbox sends no text while waiting for a connection and clears its display when the last device disconnects. Each connected App or Bluetooth device gets one line with its effective A/B strength limits, without introductory text.
+The expandable Chatbox card has a master switch and independent Strength Character Animation / Channel Strength Limit / Current Waveform Name switches, saved immediately. Waveform names default off and follow actual fixed, playlist or panel playback, resolving imported names. Always display defaults off; enabling it includes idle channels of connected hosts.
+
+Panel Button Legend defaults off. When enabled, it appears after all intensity rows only while the avatar's SoundPad/Toggle is true. Its 5×3 grid follows the current Coyote A/B page and custom bindings; waveform buttons display names. Long labels are shortened within the Chatbox budget. This is display-only and never enables device triggers. See [panel behavior](doc/panel-sources.md#聊天框按键说明).
+
+Chatbox normally shows only channels with control output, one line each. With all content enabled it shows, for example, `郊狼 A [███　　] 80 呼吸`, without prefixes before the cap or waveform name. The five-cell block/fullwidth-space bar shows response output divided by the effective cap. Disabled channels always stay hidden, including always-display mode. Updates are limited to 1 Hz with a ten-second keepalive. Disconnected hosts stay hidden; multiple matching hosts are numbered. Output is bounded to 144 characters and nine lines; long waveform names are shortened to fit. If the game's font renders the block and fullwidth space at different widths, fullwidth `＃／＿` is an alternative.
+
+The app, tray, SteamVR dashboard and installer use the gold VRC cat-ear icon. The original is retained at `icon/Neko-VRC-gold-20261127-original.png`. The body-framed crop at `icon/Neko-VRC-gold-20261127.png` excludes faint outer specks while preserving the original body colors and antialiased edge; `python tools/prepare-icon.py` regenerates the PNG and multi-resolution ICO assets.
+
+When App V4 provides channel status, Coyote 3.0 channels appear only with a normal-output report. Opossum channels without an accessory and App-muted channels are hidden. Coyote channels with no or undetectably low output are also hidden. Older App protocols and the currently supported public BLE protocols cannot confirm the same circuit status, so these fall back to software control output; this is not proof of a closed electrode circuit or measured stimulation.
 
 Missing options are added automatically to the unified v2.0 configuration:
 
@@ -199,7 +226,7 @@ chatbox:
   enable: true
   osc_host: 127.0.0.1
   osc_port: 9000
-  update_interval: 3.0
+  update_interval: 1.0
   set_avatar_parameter: true
 api:
   control_enabled: false
@@ -207,6 +234,8 @@ api:
 ```
 
 The original map-integration endpoint `/api/v1/shock/<A|B|all>/<seconds>` accepts requests from VRChat `UnityPlayer` clients on the local machine or LAN and triggers Coyote and Opossum without enabling the general control API. Each device channel's "Parameters / Map Events" checkbox enables both extra OSC parameters and map events; saving applies it without reconnecting. Map events use that channel's waveform and effective strength limit, then resume the current Socket, Plug, or extra-parameter output when their duration ends. Raw-wave endpoints such as `/api/v1/sendwave/...` remain disabled by default; enable them only when required and provide the token through `?token=...` or the `X-Control-Token` header. Keep the token private and do not expose the web server to the public Internet.
+
+The web service prefers the configured port (default `8800`). If it is occupied or reserved, the OS assigns a free port without changing the saved preference. The actual URL is logged, and the service status shows the replacement port. App pairing uses a separate WebSocket port. Maps or scripts that hardcode `8800` must use the actual web port instead.
 
 `/api/v1/status` retains the original map-compatible shape, lists Coyote devices before Opossum, and also reports a connected Opossum when no Coyote is present. `attr.strength.A/B` contains each device's effective upper limit jointly imposed by the application setting and the device maximum.
 
@@ -219,7 +248,7 @@ python -m unittest discover -v
 powershell -ExecutionPolicy Bypass -File build-winui.ps1
 ```
 
-The script builds a self-contained WinUI 3 frontend and a console-free Python backend, producing `products\v2.0.1\Neko-VRC-WinUI-v2.0.1-win-x64.zip`. Isolated integration checks cover pages, bindings and both exit routes. Extract the whole directory and run `Neko-VRC.exe`, keeping its `backend` subdirectory. Configuration is stored under `%APPDATA%\Neko-VRC\`, not in the release directory. WPF fallback builds also use `products\v2.0.1\`, with `WPF` in the artifact names.
+The script builds a self-contained WinUI 3 frontend and a console-free Python backend, producing `products\v2.0.3\Neko-VRC-WinUI-v2.0.3-win-x64.zip`. Isolated integration checks cover pages, bindings and both exit routes. Extract the whole directory and run `Neko-VRC.exe`, keeping its `backend` subdirectory. Configuration is stored under `%APPDATA%\Neko-VRC\`, not in the release directory. WPF fallback builds also use `products\v2.0.3\`, with `WPF` in the artifact names.
 
 ## FAQ
 
@@ -268,7 +297,7 @@ The script builds a self-contained WinUI 3 frontend and a console-free Python ba
 
 ### OSC can receive other parameters but not the model's parameters.
 
-- Confirm that the Avatar exposes `/avatar/parameters/OGB/Orf/...` or `/avatar/parameters/OGB/Pen/...`.
+- Confirm that the Avatar exposes readable OGB, VFH, or TPS depth parameters; see [supported formats](doc/ogb-compatibility.md).
 - If the Avatar was just modified, reset its OSC configuration from Action Menu > Options > OSC > Reset Config.
 
 ## Credits
@@ -328,3 +357,13 @@ This safety notice takes approximately **2 minutes** to read.
 This may result in **real stimulation intensity gradually exceeding the acceptable range but not being felt after using the same part of the body for a long time, **resulting in damage.  
 Although the maximum output of this product strictly complies with safety standards (r.m.s < 50ma, 500Ω), long-term use may still cause harm to your body.Therefore, **strictly adhere to the duration limits during use. **After continuous use in the same area for **30 minutes,** take a break to allow sensitivity to return to normal levels.
 3. Continuous and uninterrupted high-frequency stimulation may cause rapid adaptation at the application site. It is recommended to use waveforms with **changing frequencies and intermittent rests **for a better user experience. Each segment of waveform stimulation can be set between 1 to 10 seconds, with a rest period of 1 to 10 seconds being advisable.
+
+### Channel settings
+
+Each A/B channel has its own master switch and expandable Windows-style settings group. PCS, LMS and map triggers are grouped in each channel's Custom Parameters subpage, alongside custom OSC parameters and Touch / Frot controls. Their switches remain independent. Turning a channel off clears its output; enabling it waits for fresh input and retains all settings. Maximum motion gain is adjustable from 0 to 100 percent; the default remains 10 percent and the device cap remains 200. Bluetooth discovery lasts at most 10 seconds.
+
+Zone selections are stored independently per channel and exact avatar name. Unknown or unrecorded avatars use Any. Legacy global selections are not assigned to new avatars. Channel rows are ordered as limit, waveform, socket, plug, custom parameters and curve. Custom parameters and curves open dedicated subpages with parent-title navigation and automatic saving.
+
+The limit label, slider and numeric input share one row. Curve and custom-parameter entries use native action chevrons. The custom OSC parameter switch is inside its subpage, with automatic saving.
+
+Mahjong world integration defaults on and its master switch is hidden from General Settings. Existing disabled master settings are migrated to enabled. Output still requires the world's personal switch, the channel's Map Trigger and master switches, and an unpaused service.

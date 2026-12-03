@@ -177,3 +177,8 @@ cython_debug/
 .tools/
 desktop/**/bin/
 desktop/**/obj/
+
+!neko_recovered.spec
+!desktop/NekoVRC.Recovered/app.manifest
+tools/**/bin/
+tools/**/obj/

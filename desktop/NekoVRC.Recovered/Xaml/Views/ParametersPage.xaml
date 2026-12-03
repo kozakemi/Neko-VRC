@@ -1,0 +1,514 @@
+<Page
+    x:Class="NekoVRC.WinUI.Views.ParametersPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:toolkit="using:CommunityToolkit.WinUI.Controls">
+    <Page.Resources>
+        <DataTemplate x:Key="PanelChoiceTemplate">
+            <TextBlock TextTrimming="CharacterEllipsis" TextWrapping="NoWrap">
+                <TextBlock.Text>
+                    <Binding Path="Name" />
+                </TextBlock.Text>
+                <ToolTipService.ToolTip>
+                    <Binding Path="Name" />
+                </ToolTipService.ToolTip>
+            </TextBlock>
+        </DataTemplate>
+        <Style
+            x:Key="PanelChoiceStyle"
+            BasedOn="{StaticResource DefaultComboBoxStyle}"
+            TargetType="ComboBox">
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="ItemTemplate" Value="{StaticResource PanelChoiceTemplate}" />
+        </Style>
+    </Page.Resources>
+    <ScrollViewer ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="6">
+            <toolkit:SettingsCard Header="PCS 触发" ToolTipService.ToolTip="使用 PCS 参数，与吸附等来源取最大值；自身接触由游戏内参数设置决定">
+                <ToggleSwitch
+                    AutomationProperties.Name="PCS 触发"
+                    OffContent="关"
+                    OnContent="开">
+                    <ToggleSwitch.IsOn>
+                        <Binding Mode="TwoWay" Path="PcsEnabled" />
+                    </ToggleSwitch.IsOn>
+                </ToggleSwitch>
+            </toolkit:SettingsCard>
+            <toolkit:SettingsCard Header="LMS 触发" ToolTipService.ToolTip="使用 LMS 参数，与吸附等来源取最大值；自身接触由游戏内参数设置决定">
+                <ToggleSwitch
+                    AutomationProperties.Name="LMS 触发"
+                    OffContent="关"
+                    OnContent="开">
+                    <ToggleSwitch.IsOn>
+                        <Binding Mode="TwoWay" Path="LmsEnabled" />
+                    </ToggleSwitch.IsOn>
+                </ToggleSwitch>
+            </toolkit:SettingsCard>
+            <toolkit:SettingsCard Header="地图触发" ToolTipService.ToolTip="使用 cheese 地图事件和麻将世界事件触发">
+                <ToggleSwitch
+                    AutomationProperties.Name="地图事件"
+                    OffContent="关"
+                    OnContent="开">
+                    <ToggleSwitch.IsOn>
+                        <Binding Mode="TwoWay" Path="MapEnabled" />
+                    </ToggleSwitch.IsOn>
+                </ToggleSwitch>
+            </toolkit:SettingsCard>
+            <toolkit:SettingsExpander
+                x:Name="ContactsSettings"
+                HorizontalContentAlignment="Stretch"
+                x:ConnectionId="3"
+                Header="触摸 / 摩擦"
+                IsExpanded="False">
+                <toolkit:SettingsExpander.Items>
+                    <toolkit:SettingsCard Header="最大强度占比">
+                        <toolkit:SettingsCard.IsEnabled>
+                            <Binding Path="ContactsEnabled" />
+                        </toolkit:SettingsCard.IsEnabled>
+                        <StackPanel Width="360" Spacing="2">
+                            <Slider
+                                AutomationProperties.Name="触摸与摩擦最大强度百分比"
+                                Maximum="100"
+                                Minimum="0"
+                                StepFrequency="1"
+                                TickPlacement="None">
+                                <Slider.Value>
+                                    <Binding Mode="TwoWay" Path="ContactPercent" />
+                                </Slider.Value>
+                            </Slider>
+                            <TextBlock HorizontalAlignment="Right" Style="{StaticResource CaptionTextBlockStyle}">
+                                <TextBlock.Text>
+                                    <Binding Path="ContactPercentLabel" />
+                                </TextBlock.Text>
+                            </TextBlock>
+                        </StackPanel>
+                    </toolkit:SettingsCard>
+                </toolkit:SettingsExpander.Items>
+                <ToggleSwitch
+                    AutomationProperties.Name="触摸与摩擦"
+                    OffContent="关"
+                    OnContent="开">
+                    <ToggleSwitch.IsOn>
+                        <Binding Mode="TwoWay" Path="ContactsEnabled" />
+                    </ToggleSwitch.IsOn>
+                </ToggleSwitch>
+            </toolkit:SettingsExpander>
+            <toolkit:SettingsExpander
+                x:Name="PanelSettings"
+                HorizontalContentAlignment="Stretch"
+                x:ConnectionId="4"
+                Header="面板"
+                IsExpanded="False"
+                ToolTipService.ToolTip="接收 SoundPad 面板按键，可分别配置十五个按钮的作用">
+                <toolkit:SettingsExpander.Items>
+                    <toolkit:SettingsCard HorizontalContentAlignment="Stretch" ContentAlignment="Vertical">
+                        <Grid ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Spacing="6">
+                                <ToolTipService.ToolTip>
+                                    <Binding Path="PanelButtons[0].Help" />
+                                </ToolTipService.ToolTip>
+                                <TextBlock>
+                                    <TextBlock.Text>
+                                        <Binding Path="PanelButtons[0].Label" />
+                                    </TextBlock.Text>
+                                </TextBlock>
+                                <ComboBox
+                                    HorizontalAlignment="Stretch"
+                                    AutomationProperties.Name="面板按钮 1"
+                                    SelectedValuePath="Id"
+                                    Style="{StaticResource PanelChoiceStyle}">
+                                    <ComboBox.ItemsSource>
+                                        <Binding Path="PanelButtonChoices" />
+                                    </ComboBox.ItemsSource>
+                                    <ComboBox.SelectedValue>
+                                        <Binding Mode="TwoWay" Path="PanelButtons[0].Choice" />
+                                    </ComboBox.SelectedValue>
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="6">
+                                <ToolTipService.ToolTip>
+                                    <Binding Path="PanelButtons[1].Help" />
+                                </ToolTipService.ToolTip>
+                                <TextBlock>
+                                    <TextBlock.Text>
+                                        <Binding Path="PanelButtons[1].Label" />
+                                    </TextBlock.Text>
+                                </TextBlock>
+                                <ComboBox
+                                    HorizontalAlignment="Stretch"
+                                    AutomationProperties.Name="面板按钮 2"
+                                    SelectedValuePath="Id"
+                                    Style="{StaticResource PanelChoiceStyle}">
+                                    <ComboBox.ItemsSource>
+                                        <Binding Path="PanelButtonChoices" />
+                                    </ComboBox.ItemsSource>
+                                    <ComboBox.SelectedValue>
+                                        <Binding Mode="TwoWay" Path="PanelButtons[1].Choice" />
+                                    </ComboBox.SelectedValue>
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Spacing="6">
+                                <ToolTipService.ToolTip>
+                                    <Binding Path="PanelButtons[2].Help" />
+                                </ToolTipService.ToolTip>
+                                <TextBlock>
+                                    <TextBlock.Text>
+                                        <Binding Path="PanelButtons[2].Label" />
+                                    </TextBlock.Text>
+                                </TextBlock>
+                                <ComboBox
+                                    HorizontalAlignment="Stretch"
+                                    AutomationProperties.Name="面板按钮 3"
+                                    SelectedValuePath="Id"
+                                    Style="{StaticResource PanelChoiceStyle}">
+                                    <ComboBox.ItemsSource>
+                                        <Binding Path="PanelButtonChoices" />
+                                    </ComboBox.ItemsSource>
+                                    <ComboBox.SelectedValue>
+                                        <Binding Mode="TwoWay" Path="PanelButtons[2].Choice" />
+                                    </ComboBox.SelectedValue>
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Grid.Column="3" Spacing="6">
+                                <ToolTipService.ToolTip>
+                                    <Binding Path="PanelButtons[3].Help" />
+                                </ToolTipService.ToolTip>
+                                <TextBlock>
+                                    <TextBlock.Text>
+                                        <Binding Path="PanelButtons[3].Label" />
+                                    </TextBlock.Text>
+                                </TextBlock>
+                                <ComboBox
+                                    HorizontalAlignment="Stretch"
+                                    AutomationProperties.Name="面板按钮 4"
+                                    SelectedValuePath="Id"
+                                    Style="{StaticResource PanelChoiceStyle}">
+                                    <ComboBox.ItemsSource>
+                                        <Binding Path="PanelButtonChoices" />
+                                    </ComboBox.ItemsSource>
+                                    <ComboBox.SelectedValue>
+                                        <Binding Mode="TwoWay" Path="PanelButtons[3].Choice" />
+                                    </ComboBox.SelectedValue>
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Grid.Column="4" Spacing="6">
+                                <ToolTipService.ToolTip>
+                                    <Binding Path="PanelButtons[4].Help" />
+                                </ToolTipService.ToolTip>
+                                <TextBlock>
+                                    <TextBlock.Text>
+                                        <Binding Path="PanelButtons[4].Label" />
+                                    </TextBlock.Text>
+                                </TextBlock>
+                                <ComboBox
+                                    HorizontalAlignment="Stretch"
+                                    AutomationProperties.Name="面板按钮 5"
+                                    SelectedValuePath="Id"
+                                    Style="{StaticResource PanelChoiceStyle}">
+                                    <ComboBox.ItemsSource>
+                                        <Binding Path="PanelButtonChoices" />
+                                    </ComboBox.ItemsSource>
+                                    <ComboBox.SelectedValue>
+                                        <Binding Mode="TwoWay" Path="PanelButtons[4].Choice" />
+                                    </ComboBox.SelectedValue>
+                                </ComboBox>
+                            </StackPanel>
+                        </Grid>
+                    </toolkit:SettingsCard>
+                    <toolkit:SettingsCard HorizontalContentAlignment="Stretch" ContentAlignment="Vertical">
+                        <Grid ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Spacing="6">
+                                <ToolTipService.ToolTip>
+                                    <Binding Path="PanelButtons[5].Help" />
+                                </ToolTipService.ToolTip>
+                                <TextBlock>
+                                    <TextBlock.Text>
+                                        <Binding Path="PanelButtons[5].Label" />
+                                    </TextBlock.Text>
+                                </TextBlock>
+                                <ComboBox
+                                    HorizontalAlignment="Stretch"
+                                    AutomationProperties.Name="面板按钮 6"
+                                    SelectedValuePath="Id"
+                                    Style="{StaticResource PanelChoiceStyle}">
+                                    <ComboBox.ItemsSource>
+                                        <Binding Path="PanelButtonChoices" />
+                                    </ComboBox.ItemsSource>
+                                    <ComboBox.SelectedValue>
+                                        <Binding Mode="TwoWay" Path="PanelButtons[5].Choice" />
+                                    </ComboBox.SelectedValue>
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="6">
+                                <ToolTipService.ToolTip>
+                                    <Binding Path="PanelButtons[6].Help" />
+                                </ToolTipService.ToolTip>
+                                <TextBlock>
+                                    <TextBlock.Text>
+                                        <Binding Path="PanelButtons[6].Label" />
+                                    </TextBlock.Text>
+                                </TextBlock>
+                                <ComboBox
+                                    HorizontalAlignment="Stretch"
+                                    AutomationProperties.Name="面板按钮 7"
+                                    SelectedValuePath="Id"
+                                    Style="{StaticResource PanelChoiceStyle}">
+                                    <ComboBox.ItemsSource>
+                                        <Binding Path="PanelButtonChoices" />
+                                    </ComboBox.ItemsSource>
+                                    <ComboBox.SelectedValue>
+                                        <Binding Mode="TwoWay" Path="PanelButtons[6].Choice" />
+                                    </ComboBox.SelectedValue>
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Spacing="6">
+                                <ToolTipService.ToolTip>
+                                    <Binding Path="PanelButtons[7].Help" />
+                                </ToolTipService.ToolTip>
+                                <TextBlock>
+                                    <TextBlock.Text>
+                                        <Binding Path="PanelButtons[7].Label" />
+                                    </TextBlock.Text>
+                                </TextBlock>
+                                <ComboBox
+                                    HorizontalAlignment="Stretch"
+                                    AutomationProperties.Name="面板按钮 8"
+                                    SelectedValuePath="Id"
+                                    Style="{StaticResource PanelChoiceStyle}">
+                                    <ComboBox.ItemsSource>
+                                        <Binding Path="PanelButtonChoices" />
+                                    </ComboBox.ItemsSource>
+                                    <ComboBox.SelectedValue>
+                                        <Binding Mode="TwoWay" Path="PanelButtons[7].Choice" />
+                                    </ComboBox.SelectedValue>
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Grid.Column="3" Spacing="6">
+                                <ToolTipService.ToolTip>
+                                    <Binding Path="PanelButtons[8].Help" />
+                                </ToolTipService.ToolTip>
+                                <TextBlock>
+                                    <TextBlock.Text>
+                                        <Binding Path="PanelButtons[8].Label" />
+                                    </TextBlock.Text>
+                                </TextBlock>
+                                <ComboBox
+                                    HorizontalAlignment="Stretch"
+                                    AutomationProperties.Name="面板按钮 9"
+                                    SelectedValuePath="Id"
+                                    Style="{StaticResource PanelChoiceStyle}">
+                                    <ComboBox.ItemsSource>
+                                        <Binding Path="PanelButtonChoices" />
+                                    </ComboBox.ItemsSource>
+                                    <ComboBox.SelectedValue>
+                                        <Binding Mode="TwoWay" Path="PanelButtons[8].Choice" />
+                                    </ComboBox.SelectedValue>
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Grid.Column="4" Spacing="6">
+                                <ToolTipService.ToolTip>
+                                    <Binding Path="PanelButtons[9].Help" />
+                                </ToolTipService.ToolTip>
+                                <TextBlock>
+                                    <TextBlock.Text>
+                                        <Binding Path="PanelButtons[9].Label" />
+                                    </TextBlock.Text>
+                                </TextBlock>
+                                <ComboBox
+                                    HorizontalAlignment="Stretch"
+                                    AutomationProperties.Name="面板按钮 10"
+                                    SelectedValuePath="Id"
+                                    Style="{StaticResource PanelChoiceStyle}">
+                                    <ComboBox.ItemsSource>
+                                        <Binding Path="PanelButtonChoices" />
+                                    </ComboBox.ItemsSource>
+                                    <ComboBox.SelectedValue>
+                                        <Binding Mode="TwoWay" Path="PanelButtons[9].Choice" />
+                                    </ComboBox.SelectedValue>
+                                </ComboBox>
+                            </StackPanel>
+                        </Grid>
+                    </toolkit:SettingsCard>
+                    <toolkit:SettingsCard HorizontalContentAlignment="Stretch" ContentAlignment="Vertical">
+                        <Grid ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Spacing="6">
+                                <ToolTipService.ToolTip>
+                                    <Binding Path="PanelButtons[10].Help" />
+                                </ToolTipService.ToolTip>
+                                <TextBlock>
+                                    <TextBlock.Text>
+                                        <Binding Path="PanelButtons[10].Label" />
+                                    </TextBlock.Text>
+                                </TextBlock>
+                                <ComboBox
+                                    HorizontalAlignment="Stretch"
+                                    AutomationProperties.Name="面板按钮 11"
+                                    SelectedValuePath="Id"
+                                    Style="{StaticResource PanelChoiceStyle}">
+                                    <ComboBox.ItemsSource>
+                                        <Binding Path="PanelButtonChoices" />
+                                    </ComboBox.ItemsSource>
+                                    <ComboBox.SelectedValue>
+                                        <Binding Mode="TwoWay" Path="PanelButtons[10].Choice" />
+                                    </ComboBox.SelectedValue>
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="6">
+                                <ToolTipService.ToolTip>
+                                    <Binding Path="PanelButtons[11].Help" />
+                                </ToolTipService.ToolTip>
+                                <TextBlock>
+                                    <TextBlock.Text>
+                                        <Binding Path="PanelButtons[11].Label" />
+                                    </TextBlock.Text>
+                                </TextBlock>
+                                <ComboBox
+                                    HorizontalAlignment="Stretch"
+                                    AutomationProperties.Name="面板按钮 12"
+                                    SelectedValuePath="Id"
+                                    Style="{StaticResource PanelChoiceStyle}">
+                                    <ComboBox.ItemsSource>
+                                        <Binding Path="PanelButtonChoices" />
+                                    </ComboBox.ItemsSource>
+                                    <ComboBox.SelectedValue>
+                                        <Binding Mode="TwoWay" Path="PanelButtons[11].Choice" />
+                                    </ComboBox.SelectedValue>
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Spacing="6">
+                                <ToolTipService.ToolTip>
+                                    <Binding Path="PanelButtons[12].Help" />
+                                </ToolTipService.ToolTip>
+                                <TextBlock>
+                                    <TextBlock.Text>
+                                        <Binding Path="PanelButtons[12].Label" />
+                                    </TextBlock.Text>
+                                </TextBlock>
+                                <ComboBox
+                                    HorizontalAlignment="Stretch"
+                                    AutomationProperties.Name="面板按钮 13"
+                                    SelectedValuePath="Id"
+                                    Style="{StaticResource PanelChoiceStyle}">
+                                    <ComboBox.ItemsSource>
+                                        <Binding Path="PanelButtonChoices" />
+                                    </ComboBox.ItemsSource>
+                                    <ComboBox.SelectedValue>
+                                        <Binding Mode="TwoWay" Path="PanelButtons[12].Choice" />
+                                    </ComboBox.SelectedValue>
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Grid.Column="3" Spacing="6">
+                                <ToolTipService.ToolTip>
+                                    <Binding Path="PanelButtons[13].Help" />
+                                </ToolTipService.ToolTip>
+                                <TextBlock>
+                                    <TextBlock.Text>
+                                        <Binding Path="PanelButtons[13].Label" />
+                                    </TextBlock.Text>
+                                </TextBlock>
+                                <ComboBox
+                                    HorizontalAlignment="Stretch"
+                                    AutomationProperties.Name="面板按钮 14"
+                                    SelectedValuePath="Id"
+                                    Style="{StaticResource PanelChoiceStyle}">
+                                    <ComboBox.ItemsSource>
+                                        <Binding Path="PanelButtonChoices" />
+                                    </ComboBox.ItemsSource>
+                                    <ComboBox.SelectedValue>
+                                        <Binding Mode="TwoWay" Path="PanelButtons[13].Choice" />
+                                    </ComboBox.SelectedValue>
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Grid.Column="4" Spacing="6">
+                                <ToolTipService.ToolTip>
+                                    <Binding Path="PanelButtons[14].Help" />
+                                </ToolTipService.ToolTip>
+                                <TextBlock>
+                                    <TextBlock.Text>
+                                        <Binding Path="PanelButtons[14].Label" />
+                                    </TextBlock.Text>
+                                </TextBlock>
+                                <ComboBox
+                                    HorizontalAlignment="Stretch"
+                                    AutomationProperties.Name="面板按钮 15"
+                                    SelectedValuePath="Id"
+                                    Style="{StaticResource PanelChoiceStyle}">
+                                    <ComboBox.ItemsSource>
+                                        <Binding Path="PanelButtonChoices" />
+                                    </ComboBox.ItemsSource>
+                                    <ComboBox.SelectedValue>
+                                        <Binding Mode="TwoWay" Path="PanelButtons[14].Choice" />
+                                    </ComboBox.SelectedValue>
+                                </ComboBox>
+                            </StackPanel>
+                        </Grid>
+                    </toolkit:SettingsCard>
+                </toolkit:SettingsExpander.Items>
+                <ToggleSwitch
+                    AutomationProperties.Name="面板"
+                    OffContent="关"
+                    OnContent="开">
+                    <ToggleSwitch.IsOn>
+                        <Binding Mode="TwoWay" Path="PanelEnabled" />
+                    </ToggleSwitch.IsOn>
+                </ToggleSwitch>
+            </toolkit:SettingsExpander>
+            <toolkit:SettingsExpander
+                x:Name="OscParametersSettings"
+                HorizontalContentAlignment="Stretch"
+                x:ConnectionId="5"
+                Header="自定义 OSC 参数"
+                IsExpanded="False">
+                <toolkit:SettingsExpander.Items>
+                    <toolkit:SettingsCard HorizontalContentAlignment="Stretch" ContentAlignment="Vertical">
+                        <toolkit:SettingsCard.IsEnabled>
+                            <Binding Path="ExtraEnabled" />
+                        </toolkit:SettingsCard.IsEnabled>
+                        <TextBox
+                            MinHeight="140"
+                            AcceptsReturn="True"
+                            AutomationProperties.Name="额外参数"
+                            TextWrapping="Wrap">
+                            <TextBox.Text>
+                                <Binding
+                                    Mode="TwoWay"
+                                    Path="ExtraPaths"
+                                    UpdateSourceTrigger="PropertyChanged" />
+                            </TextBox.Text>
+                        </TextBox>
+                    </toolkit:SettingsCard>
+                </toolkit:SettingsExpander.Items>
+                <ToggleSwitch
+                    AutomationProperties.Name="启用自定义参数"
+                    OffContent="关"
+                    OnContent="开">
+                    <ToggleSwitch.IsOn>
+                        <Binding Mode="TwoWay" Path="ExtraEnabled" />
+                    </ToggleSwitch.IsOn>
+                </ToggleSwitch>
+            </toolkit:SettingsExpander>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

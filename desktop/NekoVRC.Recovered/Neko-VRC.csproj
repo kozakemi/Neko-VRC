@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Version>2.0.3</Version><AssemblyName>Neko-VRC</AssemblyName><RootNamespace>NekoVRC.WinUI</RootNamespace>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo><OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework><TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <UseWindowsForms>true</UseWindowsForms><UseWinUI>false</UseWinUI><WindowsPackageType>None</WindowsPackageType>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting><RuntimeIdentifier>win-x64</RuntimeIdentifier><PlatformTarget>x64</PlatformTarget>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained><SelfContained>true</SelfContained>
+    <Nullable>annotations</Nullable><LangVersion>14.0</LangVersion><AllowUnsafeBlocks>true</AllowUnsafeBlocks><CheckForOverflowUnderflow>false</CheckForOverflowUnderflow>
+    <ApplicationIcon>app.ico</ApplicationIcon><ApplicationManifest>app.manifest</ApplicationManifest>
+    <EnableDefaultEmbeddedResourceItems>false</EnableDefaultEmbeddedResourceItems><EnableDefaultPageItems>false</EnableDefaultPageItems><EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.8.260921001" />
+    <PackageReference Include="CommunityToolkit.WinUI.Controls.SettingsControls" Version="8.2.251219" />
+    <Page Remove="**/*.xaml" /><ApplicationDefinition Remove="**/*.xaml" />
+    <Compile Remove="Microsoft/Windows/ApplicationModel/WindowsAppRuntime/Common/AutoInitialize.cs" />
+    <Compile Remove="WinRT/Neko_VRCGenericHelpers/GlobalVtableLookup.cs" />
+    <Content Include="Xaml/**/*.xaml" CopyToOutputDirectory="Never" />
+  </ItemGroup>
+</Project>

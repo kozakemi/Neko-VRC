@@ -1,0 +1,52 @@
+<Page
+    x:Class="NekoVRC.WinUI.Views.AboutPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:toolkit="using:CommunityToolkit.WinUI.Controls"
+    x:ConnectionId="1">
+    <ScrollViewer
+        ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+        ScrollViewer.VerticalScrollBarVisibility="Auto"
+        Tag="PageScroll">
+        <StackPanel Spacing="6">
+            <toolkit:SettingsCard
+                MinHeight="52"
+                Padding="12,8,12,8"
+                Description="VRChat OSC · 郊狼 / 负鼠 · QQ交流群 1130363303"
+                Header="Neko-VRC">
+                <TextBlock x:ConnectionId="3" />
+            </toolkit:SettingsCard>
+            <TextBlock Margin="0,4,0,4" Text="相关来源" />
+            <ItemsControl>
+                <ItemsControl.ItemsSource>
+                    <Binding Path="Credits" />
+                </ItemsControl.ItemsSource>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <toolkit:SettingsCard
+                            MinHeight="52"
+                            Margin="0,0,0,4"
+                            Padding="12,8,12,8">
+                            <toolkit:SettingsCard.Header>
+                                <Binding Path="Name" />
+                            </toolkit:SettingsCard.Header>
+                            <toolkit:SettingsCard.Description>
+                                <Binding Path="Url" />
+                            </toolkit:SettingsCard.Description>
+                            <HyperlinkButton Content="打开">
+                                <HyperlinkButton.NavigateUri>
+                                    <Binding Path="Url" />
+                                </HyperlinkButton.NavigateUri>
+                            </HyperlinkButton>
+                        </toolkit:SettingsCard>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Style="{StaticResource CaptionTextBlockStyle}" Text="开源许可：GNU Affero General Public License v3.0" />
+            <TextBlock
+                Style="{StaticResource CaptionTextBlockStyle}"
+                Text="DG-LAB、VRChat、SteamVR 等名称及商标归各自权利人所有。"
+                TextWrapping="Wrap" />
+        </StackPanel>
+    </ScrollViewer>
+</Page>

@@ -59,3 +59,50 @@ Simplified Chinese translation is from jrsoftware/issrc tag is-6_7_3,
 Files/Languages/Unofficial/ChineseSimplified.isl, maintained by Zhenghan Yang
 (Kira); its original attribution is retained in installer/Languages. Inno
 Setup's license is included as installer/Languages/Inno-Setup-License.txt.
+
+OpenVR dashboard SDK (BSD-3-Clause)
+-----------------------------------
+Official managed binding: ValveSoftware/openvr v2.12.14.
+Windows x64 openvr_api.dll: OpenVR SDK distribution.
+https://github.com/ValveSoftware/openvr/tree/v2.12.14
+Only #nullable disable was added to the generated C# binding.
+Full upstream license (also distributed in licenses/OpenVR.txt):
+
+Copyright (c) 2015, Valve Corporation
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+this list of conditions and the following disclaimer in the documentation and/or
+other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its contributors
+may be used to endorse or promote products derived from this software without
+specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
+SteamVR launch helper: original Neko-VRC implementation inspired by the Cymple driver-based launch workflow. No Cymple code or binaries are distributed. The official openvr_driver.h uses the Valve BSD-3-Clause license reproduced above.
+
+
+DG-LAB-VRCOSC / SoundPad compatibility reference
+https://github.com/ccvrc/DG-LAB-VRCOSC
+Reference commit: ef23058e73dd37a5bccaf399215506794c2b6536
+Copyright (c) 2024, vrc.cc. Upstream license: BSD-3-Clause.
+Neko-VRC independently implements the SoundPad OSC protocol and source isolation;
+no upstream controller, networking implementation or bundled executable is shipped.

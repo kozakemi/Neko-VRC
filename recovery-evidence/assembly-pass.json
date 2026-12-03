@@ -1,0 +1,338 @@
+[
+  {
+    "file": "shocking_vrchat.py",
+    "base": "rust",
+    "verified_function_replacements": [
+      [
+        "detect_current_ip",
+        "published"
+      ],
+      [
+        "build_status_response",
+        "published"
+      ],
+      [
+        "DeviceRuntime._chatbox_task",
+        "published"
+      ],
+      [
+        "config_init",
+        "published"
+      ]
+    ]
+  },
+  {
+    "file": "neko_backend.py",
+    "base": "exact",
+    "verified_function_replacements": []
+  },
+  {
+    "file": "srv/desktop_backend.py",
+    "base": "rust",
+    "verified_function_replacements": []
+  },
+  {
+    "file": "srv/steamvr_setup.py",
+    "base": "rust",
+    "verified_function_replacements": []
+  },
+  {
+    "file": "srv/windows_timing.py",
+    "base": "rust",
+    "verified_function_replacements": []
+  },
+  {
+    "file": "srv/source_mixer.py",
+    "base": "rust",
+    "verified_function_replacements": []
+  },
+  {
+    "file": "srv/ogb_parameters.py",
+    "base": "rust",
+    "verified_function_replacements": []
+  },
+  {
+    "file": "srv/world_game_bridge.py",
+    "base": "rust",
+    "verified_function_replacements": []
+  },
+  {
+    "file": "srv/waveform_library.py",
+    "base": "refine",
+    "verified_function_replacements": []
+  },
+  {
+    "file": "srv/waveform.py",
+    "base": "exact",
+    "verified_function_replacements": []
+  },
+  {
+    "file": "srv/avatar_profiles.py",
+    "base": "rust",
+    "verified_function_replacements": []
+  },
+  {
+    "file": "srv/soundpad.py",
+    "base": "rust",
+    "verified_function_replacements": []
+  },
+  {
+    "file": "srv/sps_depth.py",
+    "base": "rust",
+    "verified_function_replacements": [
+      [
+        "find_avatar_sps_config",
+        "published"
+      ],
+      [
+        "SPSDepthCalculator._new_socket_depth",
+        "published"
+      ]
+    ]
+  },
+  {
+    "file": "srv/osc_dispatcher.py",
+    "base": "rust",
+    "verified_function_replacements": []
+  },
+  {
+    "file": "srv/diagnostics.py",
+    "base": "exact",
+    "verified_function_replacements": []
+  },
+  {
+    "file": "srv/runtime_snapshot.py",
+    "base": "rust",
+    "verified_function_replacements": []
+  },
+  {
+    "file": "srv/steamvr_launcher.py",
+    "base": "rust",
+    "verified_function_replacements": []
+  },
+  {
+    "file": "srv/advanced_chatbox_manager.py",
+    "base": "rust",
+    "verified_function_replacements": []
+  },
+  {
+    "file": "srv/persistence.py",
+    "base": "rust",
+    "verified_function_replacements": []
+  },
+  {
+    "file": "srv/output_feedback.py",
+    "base": "rust",
+    "verified_function_replacements": []
+  },
+  {
+    "file": "srv/official_waveforms.py",
+    "base": "rust",
+    "verified_function_replacements": []
+  },
+  {
+    "file": "srv/strength_response.py",
+    "base": "rust",
+    "verified_function_replacements": []
+  },
+  {
+    "file": "srv/config_manager.py",
+    "base": "rust",
+    "verified_function_replacements": [
+      [
+        "_validate_port",
+        "published"
+      ],
+      [
+        "_validate_host",
+        "published"
+      ]
+    ]
+  },
+  {
+    "file": "srv/output_control.py",
+    "base": "rust",
+    "verified_function_replacements": []
+  },
+  {
+    "file": "srv/steamvr_autostart.py",
+    "base": "rust",
+    "verified_function_replacements": []
+  },
+  {
+    "file": "srv/__init__.py",
+    "base": "exact",
+    "verified_function_replacements": []
+  },
+  {
+    "file": "srv/waveform_playback.py",
+    "base": "rust",
+    "verified_function_replacements": []
+  },
+  {
+    "file": "srv/channel_modulation.py",
+    "base": "rust",
+    "verified_function_replacements": []
+  },
+  {
+    "file": "srv/device_state.py",
+    "base": "rust",
+    "verified_function_replacements": []
+  },
+  {
+    "file": "srv/oscquery.py",
+    "base": "rust",
+    "verified_function_replacements": [
+      [
+        "VRChatOSCQueryClient._ogb_heartbeat",
+        "published"
+      ],
+      [
+        "VRChatOSCQueryClient._read_avatar_parts",
+        "published"
+      ],
+      [
+        "VRChatOSCQueryClient._query_services",
+        "published"
+      ],
+      [
+        "VRChatOSCQueryClient._endpoint_from_game_log",
+        "published"
+      ],
+      [
+        "VRChatOSCQueryClient._publish",
+        "published"
+      ],
+      [
+        "VRChatOSCQueryClient._poll",
+        "published"
+      ]
+    ]
+  },
+  {
+    "file": "srv/depth_curve.py",
+    "base": "rust",
+    "verified_function_replacements": [
+      [
+        "validate_depth_curve",
+        "refine"
+      ]
+    ]
+  },
+  {
+    "file": "srv/device_router.py",
+    "base": "rust",
+    "verified_function_replacements": [
+      [
+        "DeviceRouter.connect",
+        "published"
+      ]
+    ]
+  },
+  {
+    "file": "srv/win32_ui.py",
+    "base": "rust",
+    "verified_function_replacements": [
+      [
+        "DesktopApplication._zone_id_from_combo",
+        "published"
+      ],
+      [
+        "DesktopApplication._process_events",
+        "published"
+      ],
+      [
+        "DesktopApplication._paint_qr",
+        "published"
+      ],
+      [
+        "DesktopApplication._message",
+        "published"
+      ]
+    ]
+  },
+  {
+    "file": "srv/app_paths.py",
+    "base": "rust",
+    "verified_function_replacements": []
+  },
+  {
+    "file": "srv/desktop_ipc.py",
+    "base": "rust",
+    "verified_function_replacements": []
+  },
+  {
+    "file": "srv/handler/base_handler.py",
+    "base": "rust",
+    "verified_function_replacements": []
+  },
+  {
+    "file": "srv/handler/machine_handler.py",
+    "base": "exact",
+    "verified_function_replacements": []
+  },
+  {
+    "file": "srv/handler/shock_handler.py",
+    "base": "rust",
+    "verified_function_replacements": [
+      [
+        "ShockHandler.generate_wave_100ms",
+        "published"
+      ]
+    ]
+  },
+  {
+    "file": "srv/handler/__init__.py",
+    "base": "exact",
+    "verified_function_replacements": []
+  },
+  {
+    "file": "srv/connector/coyotev3ws.py",
+    "base": "rust",
+    "verified_function_replacements": [
+      [
+        "DGConnection.heartbeat",
+        "published"
+      ],
+      [
+        "DGConnection._broadcast",
+        "published"
+      ]
+    ]
+  },
+  {
+    "file": "srv/connector/bluetooth.py",
+    "base": "rust",
+    "verified_function_replacements": [
+      [
+        "BLEHost.tick",
+        "published"
+      ]
+    ]
+  },
+  {
+    "file": "srv/connector/ble_protocol.py",
+    "base": "exact",
+    "verified_function_replacements": []
+  },
+  {
+    "file": "srv/connector/coyotev4ws.py",
+    "base": "rust",
+    "verified_function_replacements": [
+      [
+        "DGV4Connection._heartbeat",
+        "published"
+      ]
+    ]
+  },
+  {
+    "file": "srv/connector/__init__.py",
+    "base": "exact",
+    "verified_function_replacements": []
+  },
+  {
+    "file": "srv/connector/machine_tuya_cloud.py",
+    "base": "exact",
+    "verified_function_replacements": []
+  }
+]

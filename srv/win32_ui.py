@@ -1,8 +1,8 @@
-"""Small dependency-free Win32 desktop shell for the service.
+'''Small dependency-free Win32 desktop shell for the service.
 
 The only UI-specific third-party package is qrcode; its matrix is painted
 directly with GDI, so no image toolkit or browser process is required.
-"""
+'''
 
 import copy
 import ctypes
@@ -12,31 +12,21 @@ import threading
 import traceback
 from ctypes import wintypes
 from pathlib import Path
-
 import qrcode
 from loguru import logger
-
 from srv import WAVEFORM_NAMES_BY_DEVICE
-from srv.config_manager import TRIGGER_SWITCH_FIELDS, default_trigger_switches, validate_config
-from srv.sps_depth import SPS_PLUG, SPS_SOCKET, SPSZone
+from srv.config_manager import (TRIGGER_SWITCH_FIELDS, default_trigger_switches, validate_config)
+from srv.sps_depth import (SPS_PLUG, SPS_SOCKET, SPSZone)
 from srv.steamvr_autostart import SteamVRAutoStartError, configure_steamvr_autostart
-
-
 if sys.platform != 'win32':
     raise RuntimeError('桌面界面仅支持 Windows。')
-
-
 user32 = ctypes.windll.user32
 kernel32 = ctypes.windll.kernel32
 gdi32 = ctypes.windll.gdi32
 shell32 = ctypes.windll.shell32
 comctl32 = ctypes.windll.comctl32
-
 LRESULT = ctypes.c_ssize_t
 WNDPROC = ctypes.WINFUNCTYPE(LRESULT, wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM)
-
-# ctypes otherwise assumes 32-bit integer return values and truncates handles
-# in a 64-bit build. Declare the pointer-sized results used by this module.
 kernel32.GetModuleHandleW.restype = wintypes.HINSTANCE
 user32.CreateWindowExW.restype = wintypes.HWND
 user32.DefWindowProcW.restype = LRESULT
@@ -51,88 +41,77 @@ user32.BeginPaint.restype = wintypes.HDC
 gdi32.DeleteObject.argtypes = [wintypes.HANDLE]
 gdi32.SetBkMode.argtypes = [wintypes.HDC, ctypes.c_int]
 gdi32.SetTextColor.argtypes = [wintypes.HDC, wintypes.DWORD]
-user32.LoadImageW.argtypes = [
-    wintypes.HINSTANCE,
-    wintypes.LPCWSTR,
-    wintypes.UINT,
-    ctypes.c_int,
-    ctypes.c_int,
-    wintypes.UINT,
-]
+user32.LoadImageW.argtypes = [wintypes.HINSTANCE, wintypes.LPCWSTR, wintypes.UINT, ctypes.c_int, ctypes.c_int, wintypes.UINT]
 user32.DestroyIcon.argtypes = [wintypes.HICON]
-
-WM_CREATE = 0x0001
-WM_DESTROY = 0x0002
-WM_PAINT = 0x000F
-WM_CLOSE = 0x0010
-WM_COMMAND = 0x0111
-WM_TIMER = 0x0113
-WM_SETFONT = 0x0030
-WM_CTLCOLORBTN = 0x0135
-WM_CTLCOLORSTATIC = 0x0138
-WM_LBUTTONUP = 0x0202
-WM_LBUTTONDBLCLK = 0x0203
-WM_RBUTTONUP = 0x0205
-WM_APP = 0x8000
+WM_CREATE = 1
+WM_DESTROY = 2
+WM_PAINT = 15
+WM_CLOSE = 16
+WM_COMMAND = 273
+WM_TIMER = 275
+WM_SETFONT = 48
+WM_CTLCOLORBTN = 309
+WM_CTLCOLORSTATIC = 312
+WM_LBUTTONUP = 514
+WM_LBUTTONDBLCLK = 515
+WM_RBUTTONUP = 517
+WM_APP = 32768
 WM_TRAY = WM_APP + 1
 WM_EVENTS = WM_APP + 2
 WM_AUTOSTART = WM_APP + 3
 WM_SHOW_EXISTING = WM_APP + 4
-
-WS_CHILD = 0x40000000
-WS_VISIBLE = 0x10000000
-WS_TABSTOP = 0x00010000
-WS_VSCROLL = 0x00200000
-WS_OVERLAPPED = 0x00000000
-WS_CAPTION = 0x00C00000
-WS_SYSMENU = 0x00080000
-WS_MINIMIZEBOX = 0x00020000
-WS_EX_CLIENTEDGE = 0x00000200
-BS_PUSHBUTTON = 0x00000000
-BS_AUTOCHECKBOX = 0x00000003
-BS_GROUPBOX = 0x00000007
-ES_LEFT = 0x0000
-ES_MULTILINE = 0x0004
-ES_AUTOVSCROLL = 0x0040
-ES_READONLY = 0x0800
-SS_LEFT = 0x0000
+WS_CHILD = 1073741824
+WS_VISIBLE = 268435456
+WS_TABSTOP = 65536
+WS_VSCROLL = 2097152
+WS_OVERLAPPED = 0
+WS_CAPTION = 12582912
+WS_SYSMENU = 524288
+WS_MINIMIZEBOX = 131072
+WS_EX_CLIENTEDGE = 512
+BS_PUSHBUTTON = 0
+BS_AUTOCHECKBOX = 3
+BS_GROUPBOX = 7
+ES_LEFT = 0
+ES_MULTILINE = 4
+ES_AUTOVSCROLL = 64
+ES_READONLY = 2048
+SS_LEFT = 0
 SW_HIDE = 0
 SW_SHOW = 5
 SW_RESTORE = 9
-BM_GETCHECK = 0x00F0
-BM_SETCHECK = 0x00F1
+BM_GETCHECK = 240
+BM_SETCHECK = 241
 BST_CHECKED = 1
-CBS_DROPDOWNLIST = 0x0003
-CB_ADDSTRING = 0x0143
-CB_SETCURSEL = 0x014E
-CB_GETCURSEL = 0x0147
-CB_RESETCONTENT = 0x014B
-PBM_SETRANGE32 = 0x0406
-PBM_SETPOS = 0x0402
-MF_STRING = 0x0000
-TPM_RIGHTBUTTON = 0x0002
-NIM_ADD = 0x00000000
-NIM_DELETE = 0x00000002
-NIF_MESSAGE = 0x00000001
-NIF_ICON = 0x00000002
-NIF_TIP = 0x00000004
+CBS_DROPDOWNLIST = 3
+CB_ADDSTRING = 323
+CB_SETCURSEL = 334
+CB_GETCURSEL = 327
+CB_RESETCONTENT = 331
+PBM_SETRANGE32 = 1030
+PBM_SETPOS = 1026
+MF_STRING = 0
+TPM_RIGHTBUTTON = 2
+NIM_ADD = 0
+NIM_DELETE = 2
+NIF_MESSAGE = 1
+NIF_ICON = 2
+NIF_TIP = 4
 COLOR_WINDOW = 5
 TRANSPARENT = 1
-COLOR_WHITE = 0x00FFFFFF
-COLOR_TEXT = 0x00202020
+COLOR_WHITE = 16777215
+COLOR_TEXT = 2105376
 IDC_ARROW = 32512
 IDI_APPLICATION = 32512
 IMAGE_ICON = 1
-LR_LOADFROMFILE = 0x0010
+LR_LOADFROMFILE = 16
 SM_CXICON = 11
 SM_CYICON = 12
 SM_CXSMICON = 49
 SM_CYSMICON = 50
 CW_USEDEFAULT = -2147483648
-
 BUNDLE_DIR = Path(getattr(sys, '_MEIPASS', Path(__file__).resolve().parents[1]))
-ICON_PATH = BUNDLE_DIR / 'assets' / 'shocking_vrchat.ico'
-
+ICON_PATH = BUNDLE_DIR / 'assets' / 'neko-vrc.ico'
 ID_NAV_GENERAL = 101
 ID_NAV_COYOTE = 102
 ID_NAV_OPOSSUM = 103
@@ -146,88 +125,23 @@ ID_TRAY_SHOW = 201
 ID_TRAY_START = 202
 ID_TRAY_STOP = 203
 ID_TRAY_EXIT = 204
-
-COPYRIGHT_ENTRIES = (
-    ('DG-LAB', 'https://github.com/dungeonlab-open', '设备协议与官方波形'),
-    ('Shocking-VRChat', 'https://github.com/VRChatNext/Shocking-VRChat', '原始项目与代码来源'),
-    ('DG-LAB-VRCOSC', 'https://github.com/ccvrc/DG-LAB-VRCOSC', 'Chatbox 发送部分来源'),
-    ('OscGoesBrrr / OSC Toys', 'https://osc.toys', 'SPS/OGB 深度算法与参数协议参考'),
-)
+COPYRIGHT_ENTRIES = (('DG-LAB', 'https://github.com/dungeonlab-open', '设备协议与官方波形'), ('Shocking-VRChat', 'https://github.com/VRChatNext/Shocking-VRChat', '原始项目与代码来源'), ('DG-LAB-VRCOSC', 'https://github.com/ccvrc/DG-LAB-VRCOSC', 'Chatbox 发送部分来源'), ('OscGoesBrrr / OSC Toys', 'https://osc.toys', 'SPS/OGB 深度算法与参数协议参考'))
 FRONTEND_CONTRIBUTORS = ('WenX1ang', '猫橘Citrus', 'ChatGPT')
 
-
 class WNDCLASSEXW(ctypes.Structure):
-    _fields_ = [
-        ('cbSize', wintypes.UINT),
-        ('style', wintypes.UINT),
-        ('lpfnWndProc', WNDPROC),
-        ('cbClsExtra', ctypes.c_int),
-        ('cbWndExtra', ctypes.c_int),
-        ('hInstance', wintypes.HINSTANCE),
-        ('hIcon', wintypes.HICON),
-        ('hCursor', wintypes.HANDLE),
-        ('hbrBackground', wintypes.HBRUSH),
-        ('lpszMenuName', wintypes.LPCWSTR),
-        ('lpszClassName', wintypes.LPCWSTR),
-        ('hIconSm', wintypes.HICON),
-    ]
-
+    _fields_ = [('cbSize', wintypes.UINT), ('style', wintypes.UINT), ('lpfnWndProc', WNDPROC), ('cbClsExtra', ctypes.c_int), ('cbWndExtra', ctypes.c_int), ('hInstance', wintypes.HINSTANCE), ('hIcon', wintypes.HICON), ('hCursor', wintypes.HANDLE), ('hbrBackground', wintypes.HBRUSH), ('lpszMenuName', wintypes.LPCWSTR), ('lpszClassName', wintypes.LPCWSTR), ('hIconSm', wintypes.HICON)]
 
 class PAINTSTRUCT(ctypes.Structure):
-    _fields_ = [
-        ('hdc', wintypes.HDC),
-        ('fErase', wintypes.BOOL),
-        ('rcPaint', wintypes.RECT),
-        ('fRestore', wintypes.BOOL),
-        ('fIncUpdate', wintypes.BOOL),
-        ('rgbReserved', ctypes.c_byte * 32),
-    ]
-
+    _fields_ = [('hdc', wintypes.HDC), ('fErase', wintypes.BOOL), ('rcPaint', wintypes.RECT), ('fRestore', wintypes.BOOL), ('fIncUpdate', wintypes.BOOL), ('rgbReserved', ctypes.c_byte * 32)]
 
 class GUID(ctypes.Structure):
-    _fields_ = [
-        ('Data1', wintypes.DWORD),
-        ('Data2', wintypes.WORD),
-        ('Data3', wintypes.WORD),
-        ('Data4', ctypes.c_byte * 8),
-    ]
-
+    _fields_ = [('Data1', wintypes.DWORD), ('Data2', wintypes.WORD), ('Data3', wintypes.WORD), ('Data4', ctypes.c_byte * 8)]
 
 class NOTIFYICONDATAW(ctypes.Structure):
-    _fields_ = [
-        ('cbSize', wintypes.DWORD),
-        ('hWnd', wintypes.HWND),
-        ('uID', wintypes.UINT),
-        ('uFlags', wintypes.UINT),
-        ('uCallbackMessage', wintypes.UINT),
-        ('hIcon', wintypes.HICON),
-        ('szTip', wintypes.WCHAR * 128),
-        ('dwState', wintypes.DWORD),
-        ('dwStateMask', wintypes.DWORD),
-        ('szInfo', wintypes.WCHAR * 256),
-        ('uTimeoutOrVersion', wintypes.UINT),
-        ('szInfoTitle', wintypes.WCHAR * 64),
-        ('dwInfoFlags', wintypes.DWORD),
-        ('guidItem', GUID),
-        ('hBalloonIcon', wintypes.HICON),
-    ]
-
+    _fields_ = [('cbSize', wintypes.DWORD), ('hWnd', wintypes.HWND), ('uID', wintypes.UINT), ('uFlags', wintypes.UINT), ('uCallbackMessage', wintypes.UINT), ('hIcon', wintypes.HICON), ('szTip', wintypes.WCHAR * 128), ('dwState', wintypes.DWORD), ('dwStateMask', wintypes.DWORD), ('szInfo', wintypes.WCHAR * 256), ('uTimeoutOrVersion', wintypes.UINT), ('szInfoTitle', wintypes.WCHAR * 64), ('dwInfoFlags', wintypes.DWORD), ('guidItem', GUID), ('hBalloonIcon', wintypes.HICON)]
 
 kernel32.GetModuleHandleW.argtypes = [wintypes.LPCWSTR]
-user32.CreateWindowExW.argtypes = [
-    wintypes.DWORD,
-    wintypes.LPCWSTR,
-    wintypes.LPCWSTR,
-    wintypes.DWORD,
-    ctypes.c_int,
-    ctypes.c_int,
-    ctypes.c_int,
-    ctypes.c_int,
-    wintypes.HWND,
-    wintypes.HMENU,
-    wintypes.HINSTANCE,
-    wintypes.LPVOID,
-]
+user32.CreateWindowExW.argtypes = [wintypes.DWORD, wintypes.LPCWSTR, wintypes.LPCWSTR, wintypes.DWORD, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int, wintypes.HWND, wintypes.HMENU, wintypes.HINSTANCE, wintypes.LPVOID]
 user32.RegisterClassExW.argtypes = [ctypes.POINTER(WNDCLASSEXW)]
 user32.DefWindowProcW.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
 user32.SendMessageW.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
@@ -242,10 +156,7 @@ user32.BeginPaint.argtypes = [wintypes.HWND, ctypes.POINTER(PAINTSTRUCT)]
 user32.EndPaint.argtypes = [wintypes.HWND, ctypes.POINTER(PAINTSTRUCT)]
 user32.FillRect.argtypes = [wintypes.HDC, ctypes.POINTER(wintypes.RECT), wintypes.HBRUSH]
 shell32.Shell_NotifyIconW.argtypes = [wintypes.DWORD, ctypes.POINTER(NOTIFYICONDATAW)]
-
-
 _application = None
-
 
 @WNDPROC
 def _window_proc(hwnd, message, wparam, lparam):
@@ -253,11 +164,9 @@ def _window_proc(hwnd, message, wparam, lparam):
         return _application.window_proc(hwnd, message, wparam, lparam)
     return user32.DefWindowProcW(hwnd, message, wparam, lparam)
 
-
 class DesktopApplication:
     WIDTH = 1120
     HEIGHT = 760
-
     def __init__(self, config_manager, settings, basic_settings, controller):
         self.config_manager = config_manager
         self.settings = copy.deepcopy(settings)
@@ -267,13 +176,7 @@ class DesktopApplication:
         self.font = None
         self.background_brush = gdi32.CreateSolidBrush(COLOR_WHITE)
         self.controls = {}
-        self.panels = {
-            'general': [],
-            'coyote': [],
-            'opossum': [],
-            'debug': [],
-            'about': [],
-        }
+        self.panels = {'general': [], 'coyote': [], 'opossum': [], 'debug': [], 'about': []}
         self.events = queue.Queue()
         self.steamvr_lock = threading.Lock()
         self.action_running = False
@@ -286,27 +189,24 @@ class DesktopApplication:
         self._combo_buffers = []
         self.qr_matrix = []
         self._last_snapshot = None
-        self.sps_zone_options = {
-            SPS_SOCKET: [SPSZone(SPS_SOCKET, '*', '任何正在触发的 Socket')],
-            SPS_PLUG: [SPSZone(SPS_PLUG, '*', '任何正在触发的 Plug')],
-        }
+        self.sps_zone_options = {SPS_SOCKET: [SPSZone(SPS_SOCKET, '*', '任何正在触发的 Socket')], SPS_PLUG: [SPSZone(SPS_PLUG, '*', '任何正在触发的 Plug')]}
         self.channel_zone_selections = {}
         for device_kind in ('coyote', 'opossum'):
             for channel in ('A', 'B'):
-                key = (device_kind, channel)
+                key = device_kind, channel
                 config = self.basic_settings['dglab3'][device_kind][f'channel_{channel.lower()}']
-                self.channel_zone_selections[key] = {
-                    SPS_SOCKET: self._initial_zone(SPS_SOCKET, config['socket_zone']),
-                    SPS_PLUG: self._initial_zone(SPS_PLUG, config['plug_zone']),
-                }
+                self.channel_zone_selections[key] = {SPS_SOCKET: self._initial_zone(SPS_SOCKET, config['socket_zone']), SPS_PLUG: self._initial_zone(SPS_PLUG, config['plug_zone'])}
 
     def _initial_zone(self, trigger_type, configured):
         options = self.sps_zone_options[trigger_type]
-        if configured and all(option.zone_id != configured for option in options):
-            options.append(SPSZone(trigger_type, configured, configured))
+        if configured:
+            if all((option.zone_id != configured for option in options)):
+                options.append(SPSZone(trigger_type, configured, configured))
         if configured:
             return configured
-        return options[0].zone_id if options else ''
+        if options:
+            return options[0].zone_id
+        return ''
 
     def post_event(self, event):
         self.events.put(event)
@@ -314,20 +214,7 @@ class DesktopApplication:
             user32.PostMessageW(self.hwnd, WM_EVENTS, 0, 0)
 
     def _create(self, class_name, text, style, x, y, width, height, control_id=0, ex_style=0, panel=None):
-        handle = user32.CreateWindowExW(
-            ex_style,
-            class_name,
-            text,
-            style | WS_CHILD | WS_VISIBLE,
-            x,
-            y,
-            width,
-            height,
-            self.hwnd,
-            control_id,
-            kernel32.GetModuleHandleW(None),
-            None,
-        )
+        handle = user32.CreateWindowExW(ex_style, class_name, text, style | WS_CHILD | WS_VISIBLE, x, y, width, height, self.hwnd, control_id, kernel32.GetModuleHandleW(None), None)
         if not handle:
             raise ctypes.WinError()
         if self.font:
@@ -375,6 +262,7 @@ class DesktopApplication:
         ))
         return options[index].zone_id if 0 <= index < len(options) else ''
 
+
     def _populate_zone_combo(self, device_kind, channel, trigger_type):
         control_key = f'zone_{device_kind}_{channel.lower()}_{trigger_type}'
         handle = self.controls[control_key]
@@ -384,7 +272,7 @@ class DesktopApplication:
             buffer = ctypes.create_unicode_buffer(option.label)
             self._combo_buffers.append(buffer)
             user32.SendMessageW(handle, CB_ADDSTRING, 0, ctypes.cast(buffer, ctypes.c_void_p).value)
-        selected = self.channel_zone_selections[(device_kind, channel)].get(trigger_type, '')
+        selected = self.channel_zone_selections[device_kind, channel].get(trigger_type, '')
         index = next((i for i, option in enumerate(options) if option.zone_id == selected), 0)
         user32.SendMessageW(handle, CB_SETCURSEL, index if options else -1, 0)
 
@@ -395,51 +283,37 @@ class DesktopApplication:
         return values[index]
 
     def _apply_avatar_event(self, event):
-        """Refresh choices from the current Avatar resolved through OSCQuery."""
+        '''Refresh choices from the current Avatar resolved through OSCQuery.'''
+
         for device_kind in ('coyote', 'opossum'):
             for channel in ('A', 'B'):
-                key = (device_kind, channel)
-                for trigger_type in (SPS_SOCKET, SPS_PLUG):
+                key = device_kind, channel
+                for trigger_type in SPS_SOCKET, SPS_PLUG:
                     control_key = f'zone_{device_kind}_{channel.lower()}_{trigger_type}'
                     if control_key not in self.controls:
                         continue
                     selected = self._zone_id_from_combo(device_kind, channel, trigger_type)
                     if selected:
                         self.channel_zone_selections[key][trigger_type] = selected
-
-        sources = {
-            SPS_SOCKET: ('sockets', '任何正在触发的 Socket'),
-            SPS_PLUG: ('plugs', '任何正在触发的 Plug'),
-        }
+        sources = {SPS_SOCKET: ('sockets', '任何正在触发的 Socket'), SPS_PLUG: ('plugs', '任何正在触发的 Plug')}
         for trigger_type, (key, any_label) in sources.items():
             options = [SPSZone(trigger_type, '*', any_label)]
-            options.extend(
-                SPSZone(trigger_type, str(item['zone_id']), str(item['label']))
-                for item in event.get(key, ())
-                if item.get('zone_id')
-            )
+            options.extend((SPSZone(trigger_type, str(item['zone_id']), str(item['label'])) for item in event.get(key, ()) if item.get('zone_id')))
             for device_kind in ('coyote', 'opossum'):
                 for channel in ('A', 'B'):
-                    selected = self.channel_zone_selections[(device_kind, channel)].get(
-                        trigger_type, '*',
-                    )
-                    if selected and all(option.zone_id != selected for option in options):
-                        options.append(SPSZone(trigger_type, selected, selected))
+                    selected = self.channel_zone_selections[device_kind, channel].get(trigger_type, '*')
+                    if selected:
+                        if all((option.zone_id != selected for option in options)):
+                            options.append(SPSZone(trigger_type, selected, selected))
             self.sps_zone_options[trigger_type] = options
-
         for device_kind in ('coyote', 'opossum'):
             for channel in ('A', 'B'):
-                for trigger_type in (SPS_SOCKET, SPS_PLUG):
+                for trigger_type in SPS_SOCKET, SPS_PLUG:
                     self._populate_zone_combo(device_kind, channel, trigger_type)
-
         avatar_name = event.get('avatar_name') or event.get('avatar_id') or '未知'
         source = event.get('source') or 'OSC'
         if event.get('found'):
-            status = (
-                f'当前 Avatar（{source}）：{avatar_name}　'
-                f'Socket {len(event.get("sockets", ()))} 个 / '
-                f'Plug {len(event.get("plugs", ()))} 个'
-            )
+            status = f'当前 Avatar（{source}）：{avatar_name}　Socket {len(event.get("sockets", ()))} 个 / Plug {len(event.get("plugs", ()))} 个'
         else:
             status = f'当前 Avatar（{source}）：{avatar_name}（未找到参数信息）'
         for device_kind in ('coyote', 'opossum'):
@@ -451,74 +325,41 @@ class DesktopApplication:
         return self._create('BUTTON', text, WS_TABSTOP | BS_PUSHBUTTON, x, y, width, height, control_id, panel=panel)
 
     def _build_controls(self):
-        self.font = gdi32.CreateFontW(
-            -17, 0, 0, 0, 400, False, False, False, 1, 0, 0, 5, 0, 'Segoe UI'
-        )
+        self.font = gdi32.CreateFontW(-17, 0, 0, 0, 400, False, False, False, 1, 0, 0, 5, 0, 'Segoe UI')
         self._label('服务状态', 20, 22, 100, 28)
         self.controls['service_status'] = self._label('正在启动…', 125, 22, 180, 28)
         self._button('启动服务', ID_START, 330, 14, 100, 36)
         self._button('停止服务', ID_STOP, 442, 14, 100, 36)
         self._button('保存并应用', ID_SAVE_RESTART, 554, 14, 150, 36)
-
         self._button('基本设置', ID_NAV_GENERAL, 20, 78, 110, 40)
         self._button('郊狼 A/B', ID_NAV_COYOTE, 20, 130, 110, 40)
         self._button('负鼠 A/B', ID_NAV_OPOSSUM, 20, 182, 110, 40)
         self._button('运行调试', ID_NAV_DEBUG, 20, 234, 110, 40)
         self._button('版权信息', ID_NAV_ABOUT, 20, 286, 110, 40)
-
         self._build_general_panel()
         self._build_device_panel('coyote')
         self._build_device_panel('opossum')
         self._build_debug_panel()
         self._build_about_panel()
-
         self.controls['connection_title'] = self._label('手机连接二维码', 770, 76, 310, 28)
         self.controls['device_status'] = self._label('APP：未连接', 770, 405, 310, 30)
         self._label('连接地址', 770, 447, 310, 26)
         self._edit('qr_content', '', 770, 475, 310, 72, multiline=True, readonly=True)
         self._label('配置文件', 770, 566, 310, 26)
         self._edit('config_path', str(self.config_manager.path), 770, 594, 310, 105, multiline=True, readonly=True)
-
         self._show_panel('general')
         self._refresh_qr()
 
     def _build_general_panel(self):
         panel = 'general'
         self._create('BUTTON', '设备连接', BS_GROUPBOX, 150, 72, 575, 170, panel=panel)
-        self._label(
-            'DG-LAB 4 APP / Socket V4（自动识别郊狼或负鼠）',
-            172, 105, 525, 38, panel=panel,
-        )
-        self._label(
-            '本软件使用 OSCQuery，VRChat 可自动发现服务，不需要额外的 OSC 分流软件。',
-            172, 154, 525, 60, panel=panel,
-        )
-
+        self._label('DG-LAB 4 APP / Socket V4（自动识别郊狼或负鼠）', 172, 105, 525, 38, panel=panel)
+        self._label('本软件使用 OSCQuery，VRChat 可自动发现服务，不需要额外的 OSC 分流软件。', 172, 154, 525, 60, panel=panel)
         self._create('BUTTON', '安全与启动', BS_GROUPBOX, 150, 255, 575, 205, panel=panel)
         self._check('chatbox', '启用 VRChat Chatbox 状态消息', self.settings['chatbox']['enable'], 172, 290, 360, panel=panel)
-        self._check(
-            'background',
-            '关闭主窗口后继续在系统托盘运行',
-            self.settings['general']['run_in_background'],
-            172,
-            330,
-            400,
-            panel=panel,
-        )
-        self._check(
-            'steamvr_auto_start',
-            '跟随 SteamVR 启动',
-            self.settings['general']['steamvr_auto_start'],
-            172,
-            368,
-            300,
-            panel=panel,
-        )
-        steamvr_status = (
-            'SteamVR：已配置，启动时将自动校验'
-            if self.settings['general']['steamvr_auto_start']
-            else 'SteamVR：未启用'
-        )
+        self._check('background', '关闭主窗口后继续在系统托盘运行', self.settings['general']['run_in_background'], 172, 330, 400, panel=panel)
+        self._check('steamvr_auto_start', '跟随 SteamVR 启动', self.settings['general']['steamvr_auto_start'], 172, 368, 300, panel=panel)
+        steamvr_status = 'SteamVR：已配置，启动时将自动校验' if self.settings['general']['steamvr_auto_start'] else 'SteamVR：未启用'
         self.controls['steamvr_status'] = self._label(steamvr_status, 195, 406, 500, 38, panel=panel)
 
     def _build_device_panel(self, device_kind):
@@ -526,12 +367,9 @@ class DesktopApplication:
         panel = device_kind
         title = '郊狼通道' if is_coyote else '负鼠通道'
         self._label(title, 150, 76, 575, 30, panel=panel)
-        self.controls[f'avatar_status_{device_kind}'] = self._label(
-            '正在读取 Avatar…', 150, 108, 575, 28, panel=panel,
-        )
+        self.controls[f'avatar_status_{device_kind}'] = self._label('正在读取 Avatar…', 150, 108, 575, 28, panel=panel)
         self._build_device_channel(device_kind, 'A', 150, 140, panel)
         self._build_device_channel(device_kind, 'B', 150, 392, panel)
-
 
     def _build_device_channel(self, device_kind, channel, x, y, panel):
         lower = channel.lower()
@@ -539,47 +377,24 @@ class DesktopApplication:
         switches = default_trigger_switches(device_kind)
         switches.update({field: basic_channel[field] for field in switches if field in basic_channel})
         self._create('BUTTON', f'{channel} 通道', BS_GROUPBOX, x, y, 575, 240, panel=panel)
-        self._check(f'socket_enabled_{device_kind}_{lower}', 'Socket', switches['socket_enabled'],
-                    x + 18, y + 24, 80, panel=panel)
-        self._combo(
-            f'zone_{device_kind}_{lower}_{SPS_SOCKET}', [''], '',
-            x + 100, y + 24, 165, panel=panel,
-        )
+        self._check(f'socket_enabled_{device_kind}_{lower}', 'Socket', switches['socket_enabled'], x + 18, y + 24, 80, panel=panel)
+        self._combo(f'zone_{device_kind}_{lower}_{SPS_SOCKET}', [''], '', x + 100, y + 24, 165, panel=panel)
         self._populate_zone_combo(device_kind, channel, SPS_SOCKET)
-        self._check(f'plug_enabled_{device_kind}_{lower}', 'Plug', switches['plug_enabled'],
-                    x + 282, y + 24, 65, panel=panel)
-        self._combo(
-            f'zone_{device_kind}_{lower}_{SPS_PLUG}', [''], '',
-            x + 350, y + 24, 207, panel=panel,
-        )
+        self._check(f'plug_enabled_{device_kind}_{lower}', 'Plug', switches['plug_enabled'], x + 282, y + 24, 65, panel=panel)
+        self._combo(f'zone_{device_kind}_{lower}_{SPS_PLUG}', [''], '', x + 350, y + 24, 207, panel=panel)
         self._populate_zone_combo(device_kind, channel, SPS_PLUG)
-        self._check(f'pcs_enabled_{device_kind}_{lower}', '监听 PCS（始终参与计算）',
-                    switches['pcs_enabled'], x + 18, y + 62, 270, panel=panel)
-        self._check(f'lms_enabled_{device_kind}_{lower}', '监听 LMS（无吸附时切换）',
-                    switches['lms_enabled'], x + 300, y + 62, 257, panel=panel)
+        self._check(f'pcs_enabled_{device_kind}_{lower}', 'PCS 触发', switches['pcs_enabled'], x + 18, y + 62, 270, panel=panel)
+        self._check(f'lms_enabled_{device_kind}_{lower}', 'LMS 触发', switches['lms_enabled'], x + 300, y + 62, 257, panel=panel)
         config = self.settings['dglab3'][device_kind][f'channel_{lower}']
         selected_waveform = config['depth']['waveform']
         waveforms = WAVEFORM_NAMES_BY_DEVICE[device_kind]
         self._label('波形', x + 18, y + 106, 50, 28, panel=panel)
-        self._combo(
-            f'waveform_{device_kind}_{lower}', waveforms, selected_waveform,
-            x + 68, y + 102, 180, panel=panel,
-        )
+        self._combo(f'waveform_{device_kind}_{lower}', waveforms, selected_waveform, x + 68, y + 102, 180, panel=panel)
         self._label('上限', x + 265, y + 106, 45, 28, panel=panel)
-        self._edit(
-            f'{device_kind}_strength_{lower}',
-            self.basic_settings['dglab3'][device_kind][f'channel_{lower}']['strength_limit'],
-            x + 310, y + 102, 60, 28, panel=panel,
-        )
+        self._edit(f'{device_kind}_strength_{lower}', self.basic_settings['dglab3'][device_kind][f'channel_{lower}']['strength_limit'], x + 310, y + 102, 60, 28, panel=panel)
         extra = self.basic_settings['dglab3'][device_kind][f'channel_{lower}']['extra_parameters']
-        self._check(
-            f'extra_enabled_{device_kind}_{lower}', '参数 / 地图事件', extra['enabled'],
-            x + 392, y + 100, 165, panel=panel,
-        )
-        self._edit(
-            f'extra_paths_{device_kind}_{lower}', '\r\n'.join(extra['paths']),
-            x + 18, y + 140, 539, 82, multiline=True, panel=panel,
-        )
+        self._check(f'extra_enabled_{device_kind}_{lower}', '参数 / 地图事件', extra['enabled'], x + 392, y + 100, 165, panel=panel)
+        self._edit(f'extra_paths_{device_kind}_{lower}', '\r\n'.join(extra['paths']), x + 18, y + 140, 539, 82, multiline=True, panel=panel)
 
     def _build_debug_panel(self):
         panel = 'debug'
@@ -603,9 +418,7 @@ class DesktopApplication:
             self.controls[f'{prefix}_zone'] = self._label('—', x + 173, row_y, 205, 28, panel=panel)
             self.controls[f'{prefix}_depth'] = self._label('0.0%', x + 383, row_y, 65, 28, panel=panel)
             self.controls[f'{prefix}_strength'] = self._label('未连接', x + 438, row_y, 105, 28, panel=panel)
-            progress = self._create(
-                'msctls_progress32', '', 0, x + 68, row_y + 31, 475, 14, panel=panel,
-            )
+            progress = self._create('msctls_progress32', '', 0, x + 68, row_y + 31, 475, 14, panel=panel)
             user32.SendMessageW(progress, PBM_SETRANGE32, 0, 1000)
             self.controls[f'{prefix}_progress'] = progress
 
@@ -619,12 +432,10 @@ class DesktopApplication:
             self._label(contribution, 335, y, 370, 28, panel=panel)
             self._label(homepage, 195, y + 27, 510, 26, panel=panel)
             y += 60
-
         self._create('BUTTON', '前端部分贡献', BS_GROUPBOX, 150, 415, 575, 105, panel=panel)
         for index, contributor in enumerate(FRONTEND_CONTRIBUTORS):
             self._label(contributor, 172 + index * 158, 447, 145, 28, panel=panel)
         self._label('以上三者的贡献均为前端界面部分。', 172, 480, 520, 28, panel=panel)
-
         self._create('BUTTON', '开源许可', BS_GROUPBOX, 150, 535, 575, 105, panel=panel)
         self._label('本程序依照 GNU Affero General Public License v3.0 发布。', 172, 565, 530, 30, panel=panel)
         self._label('DG-LAB、VRChat、SteamVR 等名称及商标归各自权利人所有。', 172, 596, 530, 30, panel=panel)
@@ -664,30 +475,18 @@ class DesktopApplication:
                 basic_channel = basic['dglab3'][device_kind][f'channel_{lower}']
                 for field in TRIGGER_SWITCH_FIELDS:
                     basic_channel[field] = self._is_checked(f'{field}_{device_kind}_{lower}')
-                basic_channel['socket_zone'] = self._zone_id_from_combo(
-                    device_kind, channel, SPS_SOCKET,
-                )
-                basic_channel['plug_zone'] = self._zone_id_from_combo(
-                    device_kind, channel, SPS_PLUG,
-                )
+                basic_channel['socket_zone'] = self._zone_id_from_combo(device_kind, channel, SPS_SOCKET)
+                basic_channel['plug_zone'] = self._zone_id_from_combo(device_kind, channel, SPS_PLUG)
                 paths = []
                 for item in self._get_text(f'extra_paths_{device_kind}_{lower}').splitlines():
                     path = item.strip()
                     if path and path not in paths:
                         paths.append(path)
-                basic_channel['extra_parameters']['enabled'] = self._is_checked(
-                    f'extra_enabled_{device_kind}_{lower}',
-                )
+                basic_channel['extra_parameters']['enabled'] = self._is_checked(f'extra_enabled_{device_kind}_{lower}')
                 basic_channel['extra_parameters']['paths'] = paths
-                basic_channel['strength_limit'] = int(
-                    self._get_text(f'{device_kind}_strength_{lower}')
-                )
+                basic_channel['strength_limit'] = int(self._get_text(f'{device_kind}_strength_{lower}'))
                 waveforms = WAVEFORM_NAMES_BY_DEVICE[device_kind]
-                settings['dglab3'][device_kind][f'channel_{lower}']['depth']['waveform'] = (
-                    self._combo_value(
-                        f'waveform_{device_kind}_{lower}', waveforms,
-                    )
-                )
+                settings['dglab3'][device_kind][f'channel_{lower}']['depth']['waveform'] = self._combo_value(f'waveform_{device_kind}_{lower}', waveforms)
         validate_config(settings, basic)
         return settings, basic
 
@@ -699,7 +498,6 @@ class DesktopApplication:
         if not self.settings['general']['steamvr_auto_start']:
             return
         self._set_text('steamvr_status', 'SteamVR：正在校验自动启动…')
-
         def worker():
             try:
                 result = self._apply_steamvr_autostart(True)
@@ -707,6 +505,7 @@ class DesktopApplication:
             except SteamVRAutoStartError as exc:
                 logger.warning('SteamVR 自动启动同步失败：{}', exc)
                 self.post_event({'type': 'steamvr', 'error': str(exc)})
+                return
 
         threading.Thread(target=worker, daemon=True, name='ui-steamvr-sync').start()
 
@@ -715,7 +514,6 @@ class DesktopApplication:
             self._message('当前操作尚未完成，请稍候。', error=False)
             return
         self.action_running = True
-
         def worker():
             error = None
             steamvr_result = None
@@ -742,14 +540,7 @@ class DesktopApplication:
             except Exception as exc:
                 logger.error(traceback.format_exc())
                 error = str(exc)
-            self.post_event({
-                'type': 'action_done',
-                'action': action,
-                'error': error,
-                'settings': settings,
-                'basic': basic,
-                'steamvr_result': steamvr_result,
-            })
+            self.post_event({'type': 'action_done', 'action': action, 'error': error, 'settings': settings, 'basic': basic, 'steamvr_result': steamvr_result})
 
         threading.Thread(target=worker, daemon=True, name=f'ui-{action}').start()
 
@@ -766,6 +557,7 @@ class DesktopApplication:
             self._start_action('save_apply', settings, basic)
         except (ValueError, OSError) as exc:
             self._message(str(exc), error=True)
+            return
 
     def _process_events(self):
         while True:
@@ -823,6 +615,7 @@ class DesktopApplication:
                     device = 'APP：未连接'
                 self._set_text('device_status', device)
 
+
     def _refresh_snapshot(self):
         snapshot = self.controller.snapshot()
         if snapshot == self._last_snapshot:
@@ -831,8 +624,8 @@ class DesktopApplication:
         protocol = str(snapshot.get('protocol', '')).upper()
         if snapshot['connected']:
             devices = snapshot.get('devices', ())
-            coyote_count = sum(item.get('device_kind') == 'coyote' for item in devices)
-            opossum_count = sum(item.get('device_kind') == 'opossum' for item in devices)
+            coyote_count = sum((item.get('device_kind') == 'coyote' for item in devices))
+            opossum_count = sum((item.get('device_kind') == 'opossum' for item in devices))
             device = f'APP：已连接（{protocol}，郊狼 {coyote_count} / 负鼠 {opossum_count}）'
         elif snapshot.get('app_connected'):
             device = f'APP：已连接（{protocol}，等待设备）'
@@ -845,12 +638,7 @@ class DesktopApplication:
                 info = device_channels.get(device_kind, {}).get(channel, {})
                 percentage = float(info.get('strength_percentage', 0.0))
                 trigger_type = info.get('trigger_type')
-                mode = {
-                    SPS_SOCKET: 'Socket', SPS_PLUG: 'Plug', 'extra': '额外参数',
-                    'map': '地图事件',
-                    'lms': 'LMS distance',
-                    'pcs': 'PCS distance',
-                }.get(trigger_type, '—')
+                mode = {SPS_SOCKET: 'Socket', SPS_PLUG: 'Plug', 'extra': '额外参数', 'map': '地图事件', 'lms': 'LMS distance', 'pcs': 'PCS distance'}.get(trigger_type, '—')
                 detail = info.get('active_zone') or info.get('parameter') or '—'
                 prefix = f'debug_{device_kind}_{channel}'
                 self._set_text(f'{prefix}_mode', mode)
@@ -861,12 +649,9 @@ class DesktopApplication:
                     text = '未连接'
                 else:
                     strengths = info.get('sent_strengths', (0, 0, 0, 0))
-                    text = '/'.join(str(int(value)) for value in strengths)
+                    text = '/'.join((str(int(value)) for value in strengths))
                 self._set_text(f'{prefix}_strength', text)
-                user32.SendMessageW(
-                    self.controls[f'{prefix}_progress'], PBM_SETPOS,
-                    int(percentage * 1000), 0,
-                )
+                user32.SendMessageW(self.controls[f'{prefix}_progress'], PBM_SETPOS, int(percentage * 1000), 0)
 
     def _refresh_qr(self):
         if 'connection_title' in self.controls:
@@ -874,10 +659,8 @@ class DesktopApplication:
         server_ip = self.settings.get('SERVER_IP')
         if not server_ip:
             from shocking_vrchat import detect_current_ip
-
             server_ip = detect_current_ip(self.settings)
         from shocking_vrchat import build_qr_content, build_websocket_url
-
         content = build_qr_content(self.settings, server_ip=server_ip)
         websocket_url = build_websocket_url(self.settings, server_ip=server_ip)
         qr = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_L, border=2, box_size=1)
@@ -921,6 +704,7 @@ class DesktopApplication:
         finally:
             user32.EndPaint(self.hwnd, ctypes.byref(paint))
 
+
     def _add_tray_icon(self):
         data = NOTIFYICONDATAW()
         data.cbSize = ctypes.sizeof(data)
@@ -961,11 +745,12 @@ class DesktopApplication:
         user32.ShowWindow(self.hwnd, SW_HIDE)
         if self.action_running:
             self.pending_exit = True
-        else:
-            self._start_action('exit')
+            return
+        self._start_action('exit')
 
     def _message(self, text, error=False):
         user32.MessageBoxW(self.hwnd, str(text), 'Neko-VRC', 0x10 if error else 0x40)
+
 
     def window_proc(self, hwnd, message, wparam, lparam):
         if message == WM_CREATE:
@@ -983,26 +768,35 @@ class DesktopApplication:
             self._restore()
             return 0
         if message == WM_COMMAND:
-            command = int(wparam) & 0xFFFF
+            command = int(wparam) & 65535
             if command == ID_NAV_GENERAL:
                 self._show_panel('general')
-            elif command == ID_NAV_COYOTE:
+                return 0
+            if command == ID_NAV_COYOTE:
                 self._show_panel('coyote')
-            elif command == ID_NAV_OPOSSUM:
+                return 0
+            if command == ID_NAV_OPOSSUM:
                 self._show_panel('opossum')
-            elif command == ID_NAV_DEBUG:
+                return 0
+            if command == ID_NAV_DEBUG:
                 self._show_panel('debug')
-            elif command == ID_NAV_ABOUT:
+                return 0
+            if command == ID_NAV_ABOUT:
                 self._show_panel('about')
-            elif command in (ID_START, ID_TRAY_START):
+                return 0
+            if command in (ID_START, ID_TRAY_START):
                 self._start_action('start')
-            elif command in (ID_STOP, ID_TRAY_STOP):
+                return 0
+            if command in (ID_STOP, ID_TRAY_STOP):
                 self._start_action('stop')
-            elif command == ID_SAVE_RESTART:
+                return 0
+            if command == ID_SAVE_RESTART:
                 self._save_and_apply()
-            elif command in (ID_EXIT, ID_TRAY_EXIT):
+                return 0
+            if command in (ID_EXIT, ID_TRAY_EXIT):
                 self._request_exit()
-            elif command == ID_TRAY_SHOW:
+                return 0
+            if command == ID_TRAY_SHOW:
                 self._restore()
             return 0
         if message == WM_EVENTS:
@@ -1021,17 +815,19 @@ class DesktopApplication:
             gdi32.SetTextColor(hdc, COLOR_TEXT)
             return self.background_brush
         if message == WM_TRAY:
-            mouse_message = int(lparam) & 0xFFFF
+            mouse_message = int(lparam) & 65535
             if mouse_message in (WM_LBUTTONUP, WM_LBUTTONDBLCLK):
                 self._restore()
-            elif mouse_message == WM_RBUTTONUP:
+                return 0
+            if mouse_message == WM_RBUTTONUP:
                 self._show_tray_menu()
             return 0
         if message == WM_CLOSE:
-            if not self.exiting and self._is_checked('background'):
-                user32.ShowWindow(hwnd, SW_HIDE)
-            else:
-                self._request_exit()
+            if not self.exiting:
+                if self._is_checked('background'):
+                    user32.ShowWindow(hwnd, SW_HIDE)
+                    return 0
+            self._request_exit()
             return 0
         if message == WM_DESTROY:
             user32.KillTimer(hwnd, 1)
@@ -1056,59 +852,19 @@ class DesktopApplication:
         comctl32.InitCommonControls()
         instance = kernel32.GetModuleHandleW(None)
         class_name = 'NekoVRCDesktopWindow'
-        self.large_icon = user32.LoadImageW(
-            None,
-            str(ICON_PATH),
-            IMAGE_ICON,
-            user32.GetSystemMetrics(SM_CXICON),
-            user32.GetSystemMetrics(SM_CYICON),
-            LR_LOADFROMFILE,
-        )
-        self.small_icon = user32.LoadImageW(
-            None,
-            str(ICON_PATH),
-            IMAGE_ICON,
-            user32.GetSystemMetrics(SM_CXSMICON),
-            user32.GetSystemMetrics(SM_CYSMICON),
-            LR_LOADFROMFILE,
-        )
+        self.large_icon = user32.LoadImageW(None, str(ICON_PATH), IMAGE_ICON, user32.GetSystemMetrics(SM_CXICON), user32.GetSystemMetrics(SM_CYICON), LR_LOADFROMFILE)
+        self.small_icon = user32.LoadImageW(None, str(ICON_PATH), IMAGE_ICON, user32.GetSystemMetrics(SM_CXSMICON), user32.GetSystemMetrics(SM_CYSMICON), LR_LOADFROMFILE)
         self.loaded_icons = [icon for icon in (self.large_icon, self.small_icon) if icon]
         fallback_icon = user32.LoadIconW(None, IDI_APPLICATION)
         large_icon = self.large_icon or fallback_icon
         small_icon = self.small_icon or fallback_icon
-        window_class = WNDCLASSEXW(
-            ctypes.sizeof(WNDCLASSEXW),
-            0,
-            _window_proc,
-            0,
-            0,
-            instance,
-            large_icon,
-            user32.LoadCursorW(None, IDC_ARROW),
-            self.background_brush,
-            None,
-            class_name,
-            small_icon,
-        )
+        window_class = WNDCLASSEXW(ctypes.sizeof(WNDCLASSEXW), 0, _window_proc, 0, 0, instance, large_icon, user32.LoadCursorW(None, IDC_ARROW), self.background_brush, None, class_name, small_icon)
         if not user32.RegisterClassExW(ctypes.byref(window_class)):
             error = ctypes.get_last_error()
             if error != 1410:
                 raise ctypes.WinError(error)
         style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX
-        hwnd = user32.CreateWindowExW(
-            0,
-            class_name,
-            'Neko-VRC',
-            style,
-            CW_USEDEFAULT,
-            CW_USEDEFAULT,
-            self.WIDTH,
-            self.HEIGHT,
-            None,
-            None,
-            instance,
-            None,
-        )
+        hwnd = user32.CreateWindowExW(0, class_name, 'Neko-VRC', style, CW_USEDEFAULT, CW_USEDEFAULT, self.WIDTH, self.HEIGHT, None, None, instance, None)
         if not hwnd:
             raise ctypes.WinError()
         self.hwnd = hwnd
@@ -1120,3 +876,6 @@ class DesktopApplication:
             user32.DispatchMessageW(ctypes.byref(message))
         _application = None
         return int(message.wParam)
+
+
+# WARNING: Decompyle incomplete

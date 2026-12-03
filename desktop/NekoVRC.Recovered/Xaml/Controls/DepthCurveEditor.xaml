@@ -1,0 +1,297 @@
+<UserControl
+    x:Class="NekoVRC.WinUI.Controls.DepthCurveEditor"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:NekoVRC.WinUI.Controls"
+    xmlns:toolkit="using:CommunityToolkit.WinUI.Controls">
+    <UserControl.Resources>
+        <Style x:Key="CurveGridLine" TargetType="Line">
+            <Setter Property="Stroke" Value="{ThemeResource DividerStrokeColorDefaultBrush}" />
+            <Setter Property="StrokeThickness" Value="1" />
+        </Style>
+        <Style x:Key="CurveLine" TargetType="Polyline">
+            <Setter Property="Stroke" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+            <Setter Property="StrokeThickness" Value="2" />
+        </Style>
+        <Style x:Key="CurveHandle" TargetType="Thumb">
+            <Setter Property="Width" Value="28" />
+            <Setter Property="Height" Value="28" />
+            <Setter Property="IsTabStop" Value="True" />
+            <Setter Property="UseSystemFocusVisuals" Value="True" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Thumb">
+                        <Grid Background="#00FFFFFF">
+                            <Ellipse
+                                Width="14"
+                                Height="14"
+                                Fill="{ThemeResource AccentFillColorDefaultBrush}"
+                                Stroke="{ThemeResource SolidBackgroundFillColorBaseBrush}"
+                                StrokeThickness="2" />
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+    <StackPanel Spacing="6">
+        <Border
+            Padding="16,12,16,12"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1,1,1,1"
+            CornerRadius="8">
+            <StackPanel Spacing="4">
+                <Grid>
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Text="强度 (%)" />
+                    <Button
+                        x:Name="ResetButton"
+                        MinHeight="28"
+                        Padding="10,4,10,4"
+                        HorizontalAlignment="Right"
+                        x:ConnectionId="11"
+                        AutomationProperties.Name="恢复线性映射"
+                        Content="恢复线性" />
+                </Grid>
+                <Grid Height="176" Margin="0,2,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="36" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="18" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="14" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="24" />
+                    </Grid.RowDefinitions>
+                    <Canvas
+                        x:Name="YAxis"
+                        Grid.Row="1"
+                        x:ConnectionId="8"
+                        IsHitTestVisible="False" />
+                    <Canvas
+                        x:Name="Plot"
+                        Grid.Row="1"
+                        Grid.Column="1"
+                        x:ConnectionId="9" />
+                    <Canvas
+                        x:Name="XAxis"
+                        Grid.Row="2"
+                        Grid.Column="1"
+                        x:ConnectionId="10"
+                        IsHitTestVisible="False" />
+                </Grid>
+                <TextBlock
+                    HorizontalAlignment="Center"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Text="深度 (%)" />
+            </StackPanel>
+        </Border>
+        <StackPanel
+            x:Name="ResponseSection"
+            x:ConnectionId="4"
+            Spacing="6">
+            <TextBlock
+                Margin="4,10,0,2"
+                FontWeight="SemiBold"
+                Text="动态响应" />
+            <toolkit:SettingsCard
+                Padding="16,12,16,12"
+                HorizontalContentAlignment="Stretch"
+                ContentAlignment="Vertical">
+                <StackPanel Spacing="10">
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel
+                            VerticalAlignment="Center"
+                            Orientation="Horizontal"
+                            Spacing="16">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <Line
+                                    Opacity="0.5"
+                                    Stroke="{ThemeResource AccentFillColorDefaultBrush}"
+                                    StrokeDashArray="3,3"
+                                    StrokeThickness="2"
+                                    X1="0"
+                                    X2="24"
+                                    Y1="8"
+                                    Y2="8" />
+                                <TextBlock
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    Style="{StaticResource CaptionTextBlockStyle}"
+                                    Text="目标" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <Line
+                                    Stroke="{ThemeResource AccentFillColorDefaultBrush}"
+                                    StrokeThickness="2"
+                                    X1="0"
+                                    X2="24"
+                                    Y1="8"
+                                    Y2="8" />
+                                <TextBlock
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    Style="{StaticResource CaptionTextBlockStyle}"
+                                    Text="输出" />
+                            </StackPanel>
+                        </StackPanel>
+                        <Button
+                            Grid.Column="1"
+                            x:ConnectionId="7"
+                            AutomationProperties.Name="恢复默认响应"
+                            Content="恢复默认" />
+                    </Grid>
+                    <Border
+                        Padding="12,8,12,8"
+                        Background="{ThemeResource ControlAltFillColorSecondaryBrush}"
+                        CornerRadius="6">
+                        <Canvas
+                            x:Name="ResponsePlot"
+                            Height="104"
+                            HorizontalAlignment="Stretch"
+                            x:ConnectionId="6"
+                            AutomationProperties.Name="目标与输出响应预览" />
+                    </Border>
+                    <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}">
+                        <TextBlock.Text>
+                            <Binding Path="MotionSummary" />
+                        </TextBlock.Text>
+                    </TextBlock>
+                </StackPanel>
+            </toolkit:SettingsCard>
+            <StackPanel
+                x:Name="ResponseSettings"
+                x:ConnectionId="5"
+                Spacing="6">
+                <toolkit:SettingsCard
+                    MinHeight="56"
+                    Padding="16,8,16,8"
+                    Header="上升时间">
+                    <StackPanel Width="360" Spacing="2">
+                        <Slider
+                            AutomationProperties.Name="上升时间（秒）"
+                            Maximum="5"
+                            Minimum="0"
+                            StepFrequency="0.05"
+                            TickPlacement="None">
+                            <Slider.Value>
+                                <Binding Mode="TwoWay" Path="RiseTime" />
+                            </Slider.Value>
+                        </Slider>
+                        <TextBlock HorizontalAlignment="Right" Style="{StaticResource CaptionTextBlockStyle}">
+                            <TextBlock.Text>
+                                <Binding Path="RiseTimeLabel" />
+                            </TextBlock.Text>
+                        </TextBlock>
+                    </StackPanel>
+                </toolkit:SettingsCard>
+                <toolkit:SettingsCard
+                    MinHeight="56"
+                    Padding="16,8,16,8"
+                    Header="下降时间">
+                    <StackPanel Width="360" Spacing="2">
+                        <Slider
+                            AutomationProperties.Name="下降时间（秒）"
+                            Maximum="5"
+                            Minimum="0"
+                            StepFrequency="0.05"
+                            TickPlacement="None">
+                            <Slider.Value>
+                                <Binding Mode="TwoWay" Path="FallTime" />
+                            </Slider.Value>
+                        </Slider>
+                        <TextBlock HorizontalAlignment="Right" Style="{StaticResource CaptionTextBlockStyle}">
+                            <TextBlock.Text>
+                                <Binding Path="FallTimeLabel" />
+                            </TextBlock.Text>
+                        </TextBlock>
+                    </StackPanel>
+                </toolkit:SettingsCard>
+                <toolkit:SettingsCard
+                    MinHeight="56"
+                    Padding="16,8,16,8"
+                    Header="加成频率">
+                    <StackPanel Width="360" Spacing="2">
+                        <controls:RangeSlider
+                            AutomationProperties.Name="加成频率区间"
+                            LowerLabel="起点"
+                            Maximum="10"
+                            Minimum="0"
+                            MinimumRange="0.1"
+                            StepFrequency="0.1"
+                            Unit=" Hz"
+                            UpperLabel="完整">
+                            <controls:RangeSlider.LowerValue>
+                                <Binding Mode="TwoWay" Path="FrequencyStart" />
+                            </controls:RangeSlider.LowerValue>
+                            <controls:RangeSlider.UpperValue>
+                                <Binding Mode="TwoWay" Path="FrequencyFull" />
+                            </controls:RangeSlider.UpperValue>
+                        </controls:RangeSlider>
+                        <TextBlock HorizontalAlignment="Right" Style="{StaticResource CaptionTextBlockStyle}">
+                            <TextBlock.Text>
+                                <Binding Path="ResponseFrequencyLabel" />
+                            </TextBlock.Text>
+                        </TextBlock>
+                    </StackPanel>
+                </toolkit:SettingsCard>
+                <toolkit:SettingsCard
+                    MinHeight="56"
+                    Padding="16,8,16,8"
+                    Header="行程范围">
+                    <StackPanel Width="360" Spacing="2">
+                        <controls:RangeSlider
+                            AutomationProperties.Name="行程范围区间"
+                            LowerLabel="最小"
+                            Maximum="100"
+                            Minimum="0"
+                            MinimumRange="1"
+                            StepFrequency="1"
+                            Unit="%"
+                            UpperLabel="完整">
+                            <controls:RangeSlider.LowerValue>
+                                <Binding Mode="TwoWay" Path="StrokeStart" />
+                            </controls:RangeSlider.LowerValue>
+                            <controls:RangeSlider.UpperValue>
+                                <Binding Mode="TwoWay" Path="StrokeFull" />
+                            </controls:RangeSlider.UpperValue>
+                        </controls:RangeSlider>
+                        <TextBlock HorizontalAlignment="Right" Style="{StaticResource CaptionTextBlockStyle}">
+                            <TextBlock.Text>
+                                <Binding Path="ResponseStrokeLabel" />
+                            </TextBlock.Text>
+                        </TextBlock>
+                    </StackPanel>
+                </toolkit:SettingsCard>
+                <toolkit:SettingsCard
+                    MinHeight="56"
+                    Padding="16,8,16,8"
+                    Header="最大加成">
+                    <StackPanel Width="360" Spacing="2">
+                        <Slider
+                            AutomationProperties.Name="最大加成（%）"
+                            Maximum="100"
+                            Minimum="0"
+                            StepFrequency="1"
+                            TickPlacement="None">
+                            <Slider.Value>
+                                <Binding Mode="TwoWay" Path="BoostPercent" />
+                            </Slider.Value>
+                        </Slider>
+                        <TextBlock HorizontalAlignment="Right" Style="{StaticResource CaptionTextBlockStyle}">
+                            <TextBlock.Text>
+                                <Binding Path="ResponseBoostLabel" />
+                            </TextBlock.Text>
+                        </TextBlock>
+                    </StackPanel>
+                </toolkit:SettingsCard>
+            </StackPanel>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

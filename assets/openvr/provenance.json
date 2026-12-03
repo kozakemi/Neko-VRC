@@ -1,0 +1,14 @@
+{
+  "sdk": "ValveSoftware/openvr v2.12.14",
+  "managed_source": "https://github.com/ValveSoftware/openvr/blob/v2.12.14/headers/openvr_api.cs",
+  "managed_original_sha256": "65e77d3880b70fbbfe10a8df8124cdfd112a40146c8c88a982c73c6d78a9aece",
+  "native_source": "https://github.com/ValveSoftware/openvr/blob/v2.12.14/bin/win64/openvr_api.dll",
+  "files": {
+    "desktop\\NekoVRC.WinUI\\SteamVR\\Vendor\\OpenVR.cs": "1821988ed6c6ba2a295fd727d8232c5ee7e158dad21df36371a019ebe703489f",
+    "assets\\openvr\\win64\\openvr_api.dll": "e61701f75930b4c47615d17f5901ca62edf1a948f5ea804d4cbbdc94ad2e6e2e",
+    "assets\\openvr\\LICENSE.txt": "f56ff606104d4ef18e617921a75c73ad73b5a1a1d70c69590c29de16919e04ad",
+    "native/steamvr-launcher/vendor/openvr_driver.h": "2e3425f0db51c9918092f1e9eb59aad9da662d3f9d404ef66030c89b0d82e6ef"
+  },
+  "native_verification": "SHA256 matches official v2.12.14 binary, verified 2026-11-20",
+  "driver_header_source": "https://github.com/ValveSoftware/openvr/blob/v2.12.14/headers/openvr_driver.h"
+}
