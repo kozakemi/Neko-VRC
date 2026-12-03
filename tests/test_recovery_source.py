@@ -181,6 +181,8 @@ class LifecycleTests(unittest.TestCase):
             rows = [json.loads(line) for line in path.read_text().splitlines()]
             self.assertTrue(any(r['event'] == 'config.initial' for r in rows))
             self.assertEqual(rows[-1]['event'], 'session.end')
+            from loguru import logger
+            logger.remove()  # Release process-wide file sinks before Windows deletes the profile.
 
     def test_install_is_idempotent_and_keeps_new_upstream_modules(self):
         original = BLEHost._write_output

@@ -19,20 +19,15 @@ def validate_playback(value):
             raise ValueError('波形播放项缺少名称或存在重复。')
         if 'seconds' in item:
             seconds = item['seconds']
-            if type(seconds) in (int, float) and math.isfinite(seconds):
-                if 10 <= seconds <= 300:
-                    if seconds != int(seconds):
-                        raise ValueError('旧波形时长应为 10 秒到 5 分钟的整数秒。')
+            if type(seconds) not in (int, float) or not math.isfinite(seconds) or not 10 <= seconds <= 300 or seconds != int(seconds):
+                raise ValueError('旧波形时长应为 10 秒到 5 分钟的整数秒。')
         if legacy_duration is None:
             legacy_duration = int(item.get('seconds', 30))
         result.append({'id': key})
         seen.add(key)
     duration = value.get('duration_seconds', legacy_duration if legacy_duration is not None else 30)
-    if type(duration) in (int, float):
-        if math.isfinite(duration):
-            if 10 <= duration <= 300:
-                if duration != int(duration):
-                    raise ValueError('统一波形时长应为 10 秒到 5 分钟的整数秒。')
+    if type(duration) not in (int, float) or not math.isfinite(duration) or not 10 <= duration <= 300 or duration != int(duration):
+        raise ValueError('统一波形时长应为 10 秒到 5 分钟的整数秒。')
     initialized = value.get('initialized', bool(result) or mode == 'playlist')
     if type(initialized) is not bool:
         raise ValueError('波形列表初始化状态无效。')

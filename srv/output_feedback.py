@@ -20,33 +20,22 @@ class OutputFeedback:
     fault: str = ''
 
     def observe(self, value, observed_at, revision=None):
-        if not type(value) is not int:
-            if 0 <= value:
-                if not value <= 200 or type(observed_at) not in (int, float) or (not math.isfinite(observed_at)) or (observed_at < self.reported_at):
-                    pass
-                revision = revision if type(revision) is int and revision >= 0 else None
-                if revision is not None and self.revision is not None and (revision < self.revision):
-                    return None
-                (self.reported, self.reported_at) = (value, observed_at)
-                self.revision = revision
-                fresh = revision > self.command_revision if revision is not None and self.command_revision is not None else observed_at >= self.command_at if self.command_at is not None else False
-                if self.command_at is not None:
-                    if fresh:
-                        if observed_at >= self.command_at:
-                            self.confirmed = value == self.target
-                            if self.confirmed:
-                                self.unconfirmed_since = None
-                                return None
-                            if self.unconfirmed_since is None:
-                                self.unconfirmed_since = observed_at
-                                return None
-                            return None
-                        return None
-                    return None
-                return None
-            value
-            return None
-        return None
+        if (type(value) is not int or not 0 <= value <= 200
+                or type(observed_at) not in (int, float) or not math.isfinite(observed_at)
+                or observed_at < self.reported_at):
+            return
+        revision = revision if type(revision) is int and revision >= 0 else None
+        if revision is not None and self.revision is not None and revision < self.revision:
+            return
+        self.reported, self.reported_at, self.revision = value, observed_at, revision
+        fresh = (revision > self.command_revision if revision is not None and self.command_revision is not None
+                 else observed_at >= self.command_at if self.command_at is not None else False)
+        if self.command_at is not None and fresh and observed_at >= self.command_at:
+            self.confirmed = value == self.target
+            if self.confirmed:
+                self.unconfirmed_since = None
+            elif self.unconfirmed_since is None:
+                self.unconfirmed_since = observed_at
 
     def expect(self, target, now, until):
         if self.fault:

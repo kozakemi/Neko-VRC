@@ -21,8 +21,7 @@ def validate_panel_buttons(value):
         raise ValueError('面板按钮配置必须为字典，最多 22 项。')
     result = {}
     for (key, item) in value.items():
-        if isinstance(key, str):
-            if key not in {str(i) for i in range(1, 23)} or not isinstance(item, dict):
+        if not isinstance(key, str) or key not in {str(i) for i in range(1, 23)} or not isinstance(item, dict):
                 raise ValueError('面板按钮编号必须为 1~22。')
         action = item.get('action')
         waveform = item.get('waveform', '')

@@ -182,10 +182,11 @@ def _validate_host(section, name):
 
 
 def validate_onboarding(value):
-    if isinstance(value, dict) and set(value) == {'device', 'status', 'step'} and value['status'] in ('pending', 'completed', 'skipped') and type(value['step']) is int:
-        if 0 <= value['step'] <= 4:
-            if value['device'] not in ('coyote', 'opossum'):
-                raise ValueError('新手引导状态无效。')
+    if (not isinstance(value, dict) or set(value) != {'device', 'status', 'step'}
+            or value['status'] not in ('pending', 'completed', 'skipped')
+            or type(value['step']) is not int or not 0 <= value['step'] <= 4
+            or value['device'] not in ('coyote', 'opossum')):
+        raise ValueError('新手引导状态无效。')
     return copy.deepcopy(value)
 
 def validate_config(settings, basic_settings):
@@ -251,11 +252,8 @@ def validate_config(settings, basic_settings):
             if type(basic_channel.get('self_enabled', True)) is not bool:
                 raise ValueError('自我触发开关无效。')
             weight = basic_channel.get('depth_weight', 100)
-            if type(weight) in (int, float):
-                if 0 <= weight:
-                    if not weight <= 100:
-                        raise ValueError('深度权重必须在 0~100。')
-                        raise ValueError('深度权重必须在 0~100。')
+            if type(weight) not in (int, float) or not 0 <= weight <= 100:
+                raise ValueError('深度权重必须在 0~100。')
             validate_modulation(basic_channel.get('modulation', {}))
             validate_panel_buttons(basic_channel.get('panel_buttons', {}))
             validate_playback(basic_channel.get('waveform_playback', {}))
@@ -273,9 +271,8 @@ def validate_config(settings, basic_settings):
                     zone = selection.get(field, '*')
                     if not isinstance(zone, str) or not zone.strip() or '/' in zone:
                         raise ValueError(f'{path}.zone_profiles 部位记录无效。')
-            if isinstance(limit, int):
-                if not 0 <= limit <= 200:
-                    raise ValueError(f'{path}.strength_limit 必须是 0~200 之间的整数。')
+            if type(limit) is not int or not 0 <= limit <= 200:
+                raise ValueError(f'{path}.strength_limit 必须是 0~200 之间的整数。')
             try:
                 validate_depth_curve(basic_channel.get('depth_curve', LINEAR_DEPTH_CURVE))
             except ValueError as exc:
@@ -296,26 +293,22 @@ def validate_config(settings, basic_settings):
             contact_limit = contacts.get('strength_limit')
             percent = contacts.get('strength_percent')
             if percent is not None:
-                if type(percent) in (int, float):
-                    if not 0 <= percent <= 100:
-                        raise ValueError(f'{path}.extra_parameters.contacts.strength_percent 必须介于 0 和 100 之间。')
+                if type(percent) not in (int, float) or not 0 <= percent <= 100:
+                    raise ValueError(f'{path}.extra_parameters.contacts.strength_percent 必须介于 0 和 100 之间。')
             if contact_limit is not None:
-                if type(contact_limit) in (int, float):
-                    if not 0 <= contact_limit <= limit:
-                        raise ValueError(f'{path}.extra_parameters.contacts.strength_limit 必须介于 0 和通道上限之间。')
+                if type(contact_limit) not in (int, float) or not 0 <= contact_limit <= limit:
+                    raise ValueError(f'{path}.extra_parameters.contacts.strength_limit 必须介于 0 和通道上限之间。')
             if not isinstance(extra.get('enabled'), bool):
                 raise ValueError(f'{path}.extra_parameters.enabled 必须是布尔值。')
             paths = extra.get('paths')
-            if isinstance(paths, list):
-                if any((not item.startswith('/avatar/parameters/') for item in paths if isinstance(item, str))):
-                    raise ValueError(f'{path}.extra_parameters.paths 包含无效 OSC 参数。')
+            if not isinstance(paths, list) or any(not isinstance(item, str) or not item.startswith('/avatar/parameters/') for item in paths):
+                raise ValueError(f'{path}.extra_parameters.paths 包含无效 OSC 参数。')
             bottom, top = extra.get('bottom'), extra.get('top')
             if not isinstance(bottom, (int, float)) or not isinstance(top, (int, float)) or float(bottom) >= float(top):
                 raise ValueError(f'{path}.extra_parameters 范围无效。')
             frequency = settings['dglab3'][device_kind][channel_name]['depth']['freq_ms']
-            if isinstance(frequency, int):
-                if not 0 <= frequency <= 255:
-                    raise ValueError(f'{path}.depth.freq_ms 必须是 0~255 之间的整数。')
+            if type(frequency) is not int or not 0 <= frequency <= 255:
+                raise ValueError(f'{path}.depth.freq_ms 必须是 0~255 之间的整数。')
             waveform = settings['dglab3'][device_kind][channel_name]['depth']['waveform']
             if waveform not in WAVEFORM_NAMES_BY_DEVICE[device_kind] and waveform not in settings.get('_waveform_frames', {}).get(device_kind, {}):
                 raise ValueError(f'{path}.depth.waveform 不是有效波形。')
@@ -326,11 +319,8 @@ def validate_config(settings, basic_settings):
         continue
     try:
         uuid.UUID(str(settings['ws']['master_uuid']))
-    except (ValueError, TypeError, AttributeError):
-        exc = contact_limit
+    except (ValueError, TypeError, AttributeError) as exc:
         raise ValueError('ws.master_uuid 必须是有效 UUID。') from exc
-        exc = None
-        del exc
     if settings['api']['control_enabled'] and not settings['api'].get('token'):
         raise ValueError('启用 API 控制时必须设置 api.token。')
 

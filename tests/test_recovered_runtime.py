@@ -42,3 +42,31 @@ class RuntimeTests(unittest.TestCase):
                     self.assertIsNone(runtime.thread)
             finally:
                 api.close()
+                from loguru import logger
+                logger.remove()
+
+
+class ValidationTests(unittest.TestCase):
+    def test_invalid_onboarding_and_playlist_are_rejected(self):
+        from srv.config_manager import validate_onboarding
+        from srv.waveform_playback import validate_playback
+        for item in (None, {}, {'device':'coyote','status':'pending','step':-1}, {'device':'bad','status':'pending','step':0}):
+            with self.subTest(item=item), self.assertRaises(ValueError):
+                validate_onboarding(item)
+        for duration in (-1, 0, 9, 301, True, '30', float('nan'), float('inf'), 10.5):
+            with self.subTest(duration=duration), self.assertRaises(ValueError):
+                validate_playback({'duration_seconds':duration})
+
+    def test_feedback_confirms_only_new_valid_observations(self):
+        from srv.output_feedback import OutputFeedback
+        guard = OutputFeedback()
+        guard.observe(0, 1.0, 1)
+        self.assertEqual(guard.reported, 0)
+        guard.expect(30, 2.0, 3.0)
+        guard.observe(30, 2.1, 2)
+        self.assertTrue(guard.confirmed)
+        guard.observe(60, 1.5, 1)
+        self.assertEqual(guard.reported, 30)
+        for value in (None, -1, 201, True, 2.5, '30'):
+            guard.observe(value, 2.2, 3)
+            self.assertEqual(guard.reported, 30)
