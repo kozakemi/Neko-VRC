@@ -1,3 +1,4 @@
+using System.Globalization;
 using XbfKit.Schema;
 using XbfKit.Xaml;
 using System.Xml.Linq;
@@ -151,6 +152,52 @@ internal sealed class XbfMetadataBuilder
         }
         id = 0;
         return false;
+    }
+
+    internal bool TryPropertyConstant(XName owner, string propertyName, string text, out Xbf2Constant constant)
+    {
+        constant = Xbf2Constant.NullString;
+        if (!TryTrustedProperty(owner, propertyName, out ushort propertyId)
+            || _schema.GetProperty(propertyId) is not XbfTrustedProperty property
+            || _schema.GetType(property.PropertyTypeId) is not XbfTrustedType type) return false;
+        if (_schema.TryParseEnumValue(property.PropertyTypeId, text, out uint enumValue))
+            constant = new(Xbf2ConstantType.Enum, new Xbf2EnumValue(property.PropertyTypeId, enumValue));
+        else if (type.Name == "Boolean" && bool.TryParse(text, out bool boolean))
+            constant = boolean ? Xbf2Constant.True : Xbf2Constant.False;
+        else if (type.Name is "Double" or "Float" && float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out float number))
+            constant = new(Xbf2ConstantType.Float, number);
+        else if (type.Name is "Int32" or "UInt32" && int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int integer))
+            constant = new(Xbf2ConstantType.Signed, integer);
+        else if (type.Name == "String")
+            constant = new(Xbf2ConstantType.SharedString, new Xbf2Reference((ushort)String(text), false));
+        else if (type.Name == "GridLength")
+        {
+            string value = text.Trim();
+            if (string.Equals(value, "Auto", StringComparison.OrdinalIgnoreCase)) constant = new(Xbf2ConstantType.GridLength, new XbfGridLength(0, 1));
+            else
+            {
+                bool star = value.EndsWith('*');
+                string numeric = star ? value[..^1] : value;
+                if (numeric.Length == 0 && star) numeric = "1";
+                if (!float.TryParse(numeric, NumberStyles.Float, CultureInfo.InvariantCulture, out float length)) return false;
+                constant = new(Xbf2ConstantType.GridLength, new XbfGridLength((byte)(star ? 2 : 1), length));
+            }
+        }
+        else if (type.Name == "Thickness")
+        {
+            string[] parts = text.Split(',');
+            var sides = new List<float>();
+            foreach (string part in parts)
+            { if (!float.TryParse(part.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out float side)) return false; sides.Add(side); }
+            XbfThickness thickness;
+            if (sides.Count == 1) thickness = new(sides[0], sides[0], sides[0], sides[0]);
+            else if (sides.Count == 2) thickness = new(sides[0], sides[1], sides[0], sides[1]);
+            else if (sides.Count == 4) thickness = new(sides[0], sides[1], sides[2], sides[3]);
+            else return false;
+            constant = new(Xbf2ConstantType.Thickness, thickness);
+        }
+        else return false;
+        return true;
     }
 
     /// <summary>Creates an XBF2 trusted or local reference for a property.</summary>

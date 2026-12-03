@@ -139,6 +139,21 @@ internal sealed class XbfTrustedSchema
         return false;
     }
 
+    internal bool TryParseEnumValue(ushort typeId, string text, out uint result)
+    {
+        result = 0;
+        if (!_enumValues.TryGetValue(typeId, out var values)) return false;
+        foreach (string part in text.Split(','))
+        {
+            bool found = false;
+            foreach (var value in values)
+                if (string.Equals(value.Value, part.Trim(), StringComparison.OrdinalIgnoreCase))
+                { result |= unchecked((uint)value.Key); found = true; break; }
+            if (!found) return false;
+        }
+        return true;
+    }
+
     /// <summary>Formats a trusted enum value, including valid flags combinations.</summary>
     internal string? FormatEnumValue(int typeId, int value)
     {

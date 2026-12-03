@@ -211,7 +211,10 @@ internal static class Xbf2Compiler
             return;
         }
 
-        WritePropertyConstant(writer, Xbf2Opcode.SetValueTypeConvertedConstant, property, SharedStringConstant(attribute.Value, metadata), attribute);
+        if (metadata.TryPropertyConstant(BaseName(declaringType), propertyName, attribute.Value, out Xbf2Constant constant))
+            WritePropertyConstant(writer, Xbf2Opcode.SetValueConstant, property, constant, attribute);
+        else
+            WritePropertyConstant(writer, Xbf2Opcode.SetValueTypeConvertedConstant, property, SharedStringConstant(attribute.Value, metadata), attribute);
     }
 
     private static void WriteMarkupExtension(XElement context, Xbf2Reference property, XamlMarkupExtension extension, XObject source, XbfMetadataBuilder metadata, InstructionBuilder writer)
