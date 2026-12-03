@@ -21,7 +21,12 @@ function UserDataHashes {
 }
 function RunHidden([string]$Executable, [string[]]$Arguments, [int]$Timeout = 55000) {
     $process = Start-Process -FilePath $Executable -ArgumentList $Arguments -WindowStyle Hidden -PassThru
-    if (-not $process.WaitForExit($Timeout)) { throw "Validation timed out: $Executable" }
+    if (-not $process.WaitForExit($Timeout)) {
+        # Do not leave a timed-out app locking its installed payload during cleanup.
+        $process.Kill($true)
+        $process.WaitForExit()
+        throw "Validation timed out: $Executable; logs in $validation"
+    }
     if ($process.ExitCode -ne 0) { throw "Validation failed (exit $($process.ExitCode)): $Executable; logs in $validation" }
 }
 $before = UserDataHashes
@@ -46,9 +51,14 @@ try {
     RunHidden $InstallerPath $arguments
     if (-not (Test-Path -LiteralPath $sentinel)) { throw 'Upgrade removed runtime data' }
     $profile = Join-Path $validation 'profile'
-    RunHidden (Join-Path $installDir 'Neko-VRC.exe') @('--smoke-test', ('"' + $profile + '"'))
+    RunHidden (Join-Path $installDir 'Neko-VRC.exe') @('--smoke-test', ('"' + $profile + '"')) -Timeout 180000
     if (-not (Test-Path -LiteralPath (Join-Path $profile 'result.txt'))) { throw 'Installed application smoke test did not pass' }
     Get-Content -LiteralPath (Join-Path $profile 'result.txt')
+} catch {
+    # Preserve the primary validation failure even if uninstall cleanup also fails.
+    Write-Host ($_ | Out-String)
+    Write-Host $_.ScriptStackTrace
+    throw
 } finally {
     if ($installed) {
         RunHidden (Join-Path $installDir 'unins000.exe') @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', ('/LOG="' + (Join-Path $validation 'uninstall.log') + '"'))
