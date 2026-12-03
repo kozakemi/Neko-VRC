@@ -47,6 +47,19 @@ internal static class Xbf2Compiler
 
     private static void WriteObject(XElement element, XbfMetadataBuilder metadata, InstructionBuilder writer, bool isRoot = false, bool skipLoadDirective = false)
     {
+        // A keyed resource alias must store the resolved object, not the extension itself.
+        if (element.Name.NamespaceName == XamlNamespaces.Presentation
+            && element.Name.LocalName is "StaticResource" or "ThemeResource"
+            && element.Attribute(XName.Get("Key", XamlNamespaces.Xaml)) is not null)
+        {
+            string key = element.Attribute("ResourceKey")?.Value
+                ?? throw new InvalidDataException("Resource alias requires ResourceKey");
+            WriteConstantInstruction(writer, element.Name.LocalName == "StaticResource"
+                ? Xbf2Opcode.ProvideStaticResourceValue : Xbf2Opcode.ProvideThemeResourceValue,
+                SharedStringConstant(key, metadata), element);
+            return;
+        }
+
         bool hasInitializationValue = TryGetInitializationValue(element, metadata, out string initializationValue);
         XAttribute[] declarations = [.. element.Attributes().Where(value => value.IsNamespaceDeclaration)];
 

@@ -445,6 +445,8 @@ public sealed class MainWindow : Window, IComponentConnector
 
 	private void BreadcrumbLayoutUpdated(object? sender, object e)
 	{
+        try
+        {
 		foreach (BreadcrumbBarItem item in Descendants(HeaderBreadcrumb).OfType<BreadcrumbBarItem>())
 		{
 			if (item.Height != 40.0)
@@ -477,7 +479,14 @@ public sealed class MainWindow : Window, IComponentConnector
 				}
 			}
 		}
-	}
+	
+        }
+        catch (Exception error)
+        {
+            RecoveredBuildDiagnostics.Record("Event BreadcrumbLayoutUpdated failed: " + error);
+            throw;
+        }
+    }
 
 	private async void RootLoaded(object sender, RoutedEventArgs e)
 	{
@@ -547,8 +556,17 @@ public sealed class MainWindow : Window, IComponentConnector
 
 	private void ThemeChanged(FrameworkElement sender, object args)
 	{
+        try
+        {
 		UpdateCaptionColors();
-	}
+	
+        }
+        catch (Exception error)
+        {
+            RecoveredBuildDiagnostics.Record("Event ThemeChanged failed: " + error);
+            throw;
+        }
+    }
 
 	private void ApplyTheme()
 	{
@@ -727,11 +745,20 @@ public sealed class MainWindow : Window, IComponentConnector
 
 	private void ContentFrameSizeChanged(object sender, SizeChangedEventArgs args)
 	{
+        try
+        {
 		ContentFrame.Clip = new RectangleGeometry
 		{
 			Rect = new Rect(0.0, 0.0, args.NewSize.Width, args.NewSize.Height)
 		};
-	}
+	
+        }
+        catch (Exception error)
+        {
+            RecoveredBuildDiagnostics.Record("Event ContentFrameSizeChanged failed: " + error);
+            throw;
+        }
+    }
 
 	private void UpdateMinimumSize()
 	{

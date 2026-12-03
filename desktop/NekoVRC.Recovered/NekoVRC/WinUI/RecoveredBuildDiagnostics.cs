@@ -52,6 +52,9 @@ internal static class RecoveredBuildDiagnostics
                 navigation.MenuItems.Add(new Microsoft.UI.Xaml.Controls.NavigationViewItem { Content = "General" });
                 grid.Children.Add(navigation);
                 break;
+            case "--probe-breadcrumb":
+                grid.Children.Add(new Microsoft.UI.Xaml.Controls.BreadcrumbBar { ItemsSource = new string[] { "General" } });
+                break;
             case "--probe-guide":
                 var model = new MainViewModel(new NekoVRC.Desktop.BackendClient());
                 typeof(MainViewModel).GetProperty(nameof(MainViewModel.GuideVisible))!.SetValue(model, true);

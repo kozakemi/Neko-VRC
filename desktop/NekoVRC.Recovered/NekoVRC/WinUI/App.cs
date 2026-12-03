@@ -43,6 +43,7 @@ public class App : Application, IXamlMetadataProvider
 				case "--probe-empty":
                 case "--probe-title":
                 case "--probe-navigation":
+                case "--probe-breadcrumb":
                 case "--probe-guide":
                 case "--preview-ui":
 				case "--smoke-test":
