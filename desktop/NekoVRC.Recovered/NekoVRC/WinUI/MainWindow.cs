@@ -2191,7 +2191,8 @@ public sealed class MainWindow : Window, IComponentConnector
 				slider.Value = 10.0;
 				if (channel.PlaylistDuration != 10.0 || slider.Minimum != 10.0 || slider.Maximum != 300.0)
 				{
-					throw new Exception("Shared duration slider bounds/binding failed.");
+					var binding = slider.GetBindingExpression(Microsoft.UI.Xaml.Controls.Primitives.RangeBase.ValueProperty);
+                    throw new Exception($"Shared duration slider bounds/binding failed: model={channel.PlaylistDuration}, value={slider.Value}, minimum={slider.Minimum}, maximum={slider.Maximum}, mode={binding?.ParentBinding.Mode}, trigger={binding?.ParentBinding.UpdateSourceTrigger}, source={binding?.DataItem?.GetType().FullName}.");
 				}
 				slider.Value = 300.0;
 				if (channel.PlaylistDuration != 300.0)

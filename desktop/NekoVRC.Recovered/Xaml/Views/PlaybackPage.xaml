@@ -226,7 +226,7 @@
                             TickPlacement="None"
                             ToolTipService.ToolTip="对列表中所有波形生效，范围十秒到五分钟，仅累计有效控制输出时间">
                             <Slider.Value>
-                                <Binding Mode="TwoWay" Path="PlaylistDuration" />
+                                <Binding Mode="TwoWay" Path="PlaylistDuration" UpdateSourceTrigger="PropertyChanged" />
                             </Slider.Value>
                         </Slider>
                         <TextBlock
