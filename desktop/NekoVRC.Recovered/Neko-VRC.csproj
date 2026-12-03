@@ -15,6 +15,7 @@
     <PackageReference Include="CommunityToolkit.WinUI.Controls.SettingsControls" Version="8.2.251219" />
     <Page Remove="**/*.xaml" /><ApplicationDefinition Remove="**/*.xaml" />
     <Compile Remove="Microsoft/Windows/ApplicationModel/WindowsAppRuntime/Common/AutoInitialize.cs" />
+    <Compile Remove="Microsoft/Windows/Foundation/UndockedRegFreeWinRTCS/*.cs" Condition="'$(WindowsAppSDKSelfContained)' == 'true'" />
     <Compile Remove="WinRT/Neko_VRCGenericHelpers/GlobalVtableLookup.cs" />
     <Content Include="Xaml/**/*.xaml" CopyToOutputDirectory="Never" />
   </ItemGroup>

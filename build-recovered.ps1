@@ -57,6 +57,7 @@ try {
     foreach ($directory in @('doc', 'assets')) {
         Copy-Item -LiteralPath (Join-Path $PSScriptRoot $directory) -Destination $releaseDir -Recurse -Force
     }
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'assets/openvr/win64/openvr_api.dll') -Destination $releaseDir
     if (-not $SkipValidation) {
         foreach ($testMode in @('--smoke-test', '--smoke-test-close')) {
             $testProfile = Join-Path $PSScriptRoot ('.validation\winui-package-' + [guid]::NewGuid().ToString('N'))
@@ -66,6 +67,10 @@ try {
                 throw "Packaged WinUI integration test timed out: $testMode"
             }
             if ($testProcess.ExitCode -ne 0 -or -not (Test-Path -LiteralPath (Join-Path $testProfile 'result.txt'))) {
+                Get-ChildItem -LiteralPath $testProfile -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -in '.txt', '.log' } | ForEach-Object {
+                    Write-Host $_.FullName
+                    Get-Content -LiteralPath $_.FullName -Tail 40
+                }
                 throw "Packaged WinUI integration test failed (exit $($testProcess.ExitCode)); see $testProfile"
             }
             Get-Content -LiteralPath (Join-Path $testProfile 'result.txt')

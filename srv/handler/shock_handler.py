@@ -260,10 +260,10 @@ class ShockHandler(BaseHandler):
 
     def receive_query_value(self, address, binding, value, observed_at, *, metadata_only=False):
         now = time.perf_counter()
-        if math.isfinite(observed_at) and (not observed_at < self.input_reset_time):
-            if 0 <= now - observed_at < EXTRA_PARAMETER_TIMEOUT:
-                if self.udp_input_times.get(address, -1) >= observed_at:
-                    return
+        if (not math.isfinite(observed_at) or observed_at < self.input_reset_time
+                or not 0 <= now - observed_at < EXTRA_PARAMETER_TIMEOUT
+                or self.udp_input_times.get(address, -1) >= observed_at):
+            return
         if metadata_only:
             if address == PANEL_PREFIX + 'Page' or is_panel_visibility_parameter(address):
                 self.panel.receive(address, value, self.shock_settings['strength_limit'], time.monotonic(), query=True, active=False)

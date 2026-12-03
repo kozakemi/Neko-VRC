@@ -90,10 +90,10 @@ def main(argv=None):
             except Exception as rollback_error:
                 errors.append(f'回退未完成：{snapshot.path}: {rollback_error}')
                 continue
-            if args.result_file:
-                try:
-                    atomic_write_text(args.result_file, '\n'.join(errors) + '\n')
-                except OSError:
-                    pass
-            return 1
+        if args.result_file:
+            try:
+                atomic_write_text(args.result_file, '\n'.join(errors) + '\n')
+            except OSError:
+                pass
+        return 1
 

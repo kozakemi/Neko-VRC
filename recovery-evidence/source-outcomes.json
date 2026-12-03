@@ -3,11 +3,11 @@
   "failures": [
     [
       "tests.test_core.ChatboxTests.test_legacy_coyote_uses_effective_upper_limits",
-      "+ \u90ca\u72fc MAX A:70 B:60"
+      "+ 郊狼 MAX A:70 B:60"
     ],
     [
       "tests.test_core.ChatboxTests.test_multi_device_status_contains_only_device_lines",
-      "+ \u8d1f\u9f20 MAX A:60 B:50"
+      "+ 负鼠 MAX A:60 B:50"
     ],
     [
       "tests.test_core.ChatboxUpdateTests.test_cleanup_clears_existing_display_and_closes_socket",
@@ -131,7 +131,7 @@
     ],
     [
       "tests.test_core.ShockHandlerTests.test_availability_hints_follow_catalog_selected_zones_and_switches",
-      "AssertionError: 'PCS \u56de\u9000\u5df2\u542f\u7528' not found in '\u65e0 Socket/Plug \u6df1\u5ea6\uff1bPCS \u89e6\u53d1\u5df2\u542f\u7528\uff0c\u53ef\u542f\u7528 LMS \u89e6\u53d1'"
+      "AssertionError: 'PCS 回退已启用' not found in '无 Socket/Plug 深度；PCS 触发已启用，可启用 LMS 触发'"
     ],
     [
       "tests.test_core.ShockHandlerTests.test_closed_sources_cannot_bypass_switches_via_extra_wildcard",
@@ -162,12 +162,8 @@
       "AssertionError: 1.0 != 0.1"
     ],
     [
-      "tests.test_core.ShockHandlerTests.test_stale_query_cannot_override_udp_hot_save_or_avatar_reset",
-      "AssertionError: 1.0 != 0.2"
-    ],
-    [
       "tests.test_core.WaveformProtocolTests.test_pure_coyote_waveform_has_no_time_envelope",
-      "AssertionError: '\u7eaf\u7cb9' unexpectedly found in ('\u95f9\u949f', '\u7cbe\u51c6\u6253\u51fb', '\u6697\u6d8c', '\u8212\u8109', '\u68af\u5f62\u6ce2\u52a8', '\u673a\u8f66\u58f0\u6d6a', '\u4f59\u9707', '\u6301\u7eed\u51b2\u51fb', '\u66f2\u7ebf\u538b\u7f29', '\u8109\u640f', '\u56de\u73af\u6269\u6563', '\u95f4\u6b47\u8282\u5f8b', '\u8e0f\u6d6a\u8d77\u4f0f', '\u5faa\u73af\u63a8\u8fdb', '\u6811\u51a0\u8109\u51b2', '\u6109\u60a6\u6500\u767b', '\u6301\u7eed\u964d\u901f', '\u968f\u673a\u8282\u594f', '\u8df3\u8df3\u7cd6', '\u76f8\u4f4d\u504f\u79fb', '\u7eaf\u7cb9')"
+      "AssertionError: '纯粹' unexpectedly found in ('闹钟', '精准打击', '暗涌', '舒脉', '梯形波动', '机车声浪', '余震', '持续冲击', '曲线压缩', '脉搏', '回环扩散', '间歇节律', '踏浪起伏', '循环推进', '树冠脉冲', '愉悦攀登', '持续降速', '随机节奏', '跳跳糖', '相位偏移', '纯粹')"
     ],
     [
       "tests.test_bluetooth.BLETests.test_coyote_soft_limit_written_on_connect_and_hot_save",
