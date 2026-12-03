@@ -40,7 +40,11 @@ public class App : Application, IXamlMetadataProvider
 				bool flag2;
 				switch (Arguments[0])
 				{
-				case "--preview-ui":
+				case "--probe-empty":
+                case "--probe-title":
+                case "--probe-navigation":
+                case "--probe-guide":
+                case "--preview-ui":
 				case "--smoke-test":
 				case "--smoke-test-close":
 				case "--smoke-waveforms":
@@ -105,6 +109,7 @@ public class App : Application, IXamlMetadataProvider
 	protected override void OnLaunched(LaunchActivatedEventArgs args)
 	{
 		RecoveredBuildDiagnostics.Record("OnLaunched entered");
+        if (RecoveredBuildDiagnostics.TryProbe()) return;
 		string name = "Local\\" + InstanceKey;
 		_mutex = new Mutex(initiallyOwned: true, name, out var createdNew);
 		if (!createdNew)

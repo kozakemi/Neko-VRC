@@ -69,7 +69,7 @@ try {
     }
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'assets/openvr/win64/openvr_api.dll') -Destination $releaseDir
     if (-not $SkipValidation) {
-        foreach ($testMode in @('--smoke-test', '--smoke-test-close')) {
+        foreach ($testMode in @('--probe-empty', '--probe-title', '--probe-navigation', '--probe-guide', '--smoke-test', '--smoke-test-close')) {
             $testProfile = Join-Path $PSScriptRoot ('.validation\winui-package-' + [guid]::NewGuid().ToString('N'))
             $testProcess = Start-Process -FilePath (Join-Path $releaseDir 'Neko-VRC.exe') -ArgumentList $testMode, ('"' + $testProfile + '"') -WindowStyle Hidden -PassThru
             if (-not $testProcess.WaitForExit(120000)) {
