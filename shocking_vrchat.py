@@ -625,9 +625,8 @@ class DeviceRuntime:
 
     def _apply_query_values(self, snapshot):
         metadata_only = self.router.paused
-        if metadata_only:
-            if not self.settings.get('chatbox', {}).get('show_panel_buttons', False) or not snapshot.endpoint or self.dispatcher is None or (not snapshot.observed_at):
-                return
+        if (metadata_only and not self.settings.get('chatbox', {}).get('show_panel_buttons', False)) or not snapshot.endpoint or self.dispatcher is None or not snapshot.observed_at:
+            return
         for (address, value) in snapshot.parameter_values:
             for binding in self.dispatcher.handlers_for_address(address):
                 handler = getattr(binding.callback, '__self__', None)

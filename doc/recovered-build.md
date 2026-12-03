@@ -28,3 +28,5 @@ python -m venv .venv
 资源索引构建按 [Microsoft PRI indexer 文档](https://learn.microsoft.com/en-us/windows/uwp/app-resources/makepri-exe-format-specific-indexers#pri) 合并所选 NuGet 依赖的 PRI，避免将相同依赖的嵌入资源与松散文件重复收录。
 
 Chatbox 另有 2048 组原版字节码输出对照，覆盖显示开关、多设备、空闲/禁用通道、波形名、面板网格和长度限制；OSC 刷新、断连清空、发送失败重试序列也与原版对照。结果见 `recovery-evidence/chatbox-parity.json`，CI 持续核验输出摘要。此前 `2bf85f6` 产物存在通道文本被跳过的问题，不应作为 Chatbox 一致性依据。
+
+全面发行版对照与本轮控制流遗漏修复见 [恢复排查记录](release-recovery-audit.md)，包含模块清单、行为摘要和验证边界。

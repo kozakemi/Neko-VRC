@@ -56,13 +56,13 @@ def find_steamvr_root(root=None):
                 candidates.extend((Path(p) for p in runtimes if isinstance(p, str)))
         except (OSError, ValueError, TypeError):
             pass
-    if os.name == 'nt':
-        import winreg
-        try:
-            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, 'Software\\Valve\\Steam') as key:
-                candidates.append(Path(winreg.QueryValueEx(key, 'SteamPath')[0]) / 'steamapps/common/SteamVR')
-        except OSError:
-            pass
+        if os.name == 'nt':
+            import winreg
+            try:
+                with winreg.OpenKey(winreg.HKEY_CURRENT_USER, 'Software\\Valve\\Steam') as key:
+                    candidates.append(Path(winreg.QueryValueEx(key, 'SteamPath')[0]) / 'steamapps/common/SteamVR')
+            except OSError:
+                pass
     for candidate in candidates:
         if (candidate / 'bin/win64/vrpathreg.exe').is_file():
             return candidate.resolve()

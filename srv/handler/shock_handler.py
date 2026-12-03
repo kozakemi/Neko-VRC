@@ -823,9 +823,8 @@ class ShockHandler(BaseHandler):
                 source = self._last_interaction_type
             else:
                 (self._last_attachment, self._last_interaction_type) = (attachment, source)
-            if not source == SPS_SOCKET or self.socket_enabled:
-                if source == SPS_PLUG and (not self.plug_enabled):
-                    attachment = False
+            if (source == SPS_SOCKET and not self.socket_enabled) or (source == SPS_PLUG and not self.plug_enabled):
+                attachment = False
             if attachment:
                 self.motion.observe((source, zone), depth, now, self.response_settings)
             else:
@@ -874,7 +873,7 @@ class ShockHandler(BaseHandler):
             self._set_winner(winner)
             await self.handler_depth(winner[0])
             records = [state.get('control', {}).get(self.channel, {}) for state in self.DG_CONN.device_states() if state['device_kind'] == self.device_kind]
-            self._playback_output = sent is not False and any((any(frame_amplitudes(item.get('frame', '0A0A0A0A00000000'))) for item in records if not item.get('output', 0) > 0 if item.get('feedback_fault')))
+            self._playback_output = sent is not False and any(item.get('output', 0) > 0 and not item.get('feedback_fault') and any(frame_amplitudes(item.get('frame', '0A0A0A0A00000000'))) for item in records)
             if not any((item.get('output', 0) > 0 for item in records)):
                 if not any((s['ratio'] > 0 for s in sources)):
                     self.is_cleared = True
@@ -897,6 +896,7 @@ class ShockHandler(BaseHandler):
                 self._set_winner(winner)
                 if winner[0] <= 0:
                     last_strength = 0.0
+                    continue
                 await self.handler_depth(winner[0])
             if self.depth_weight != 1 or self.map_event_until or self.active_source == SOURCE_MAP:
                 winner = self._winner(now)
@@ -905,6 +905,7 @@ class ShockHandler(BaseHandler):
             current_strength = self.depth_current_strength
             if current_strength == 0 and self.is_cleared:
                 last_strength = 0.0
+                continue
             if current_strength == last_strength == 0:
                 if not hasattr(self.DG_CONN, 'broadcast_control'):
                     continue

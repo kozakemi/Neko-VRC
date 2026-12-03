@@ -76,7 +76,7 @@ class DGConnection:
                 if len(raw_values) != 4:
                     raise ValueError('Invalid strength message.')
                 values = tuple(map(int, raw_values))
-                if any((value > 200 for value in values if not value < 0)):
+                if any(value < 0 or value > 200 for value in values):
                     raise ValueError('Strength values must be between 0 and 200.')
                 (self.strength['A'], self.strength['B'], self.strength_max['A'], self.strength_max['B']) = values
                 self.reported_strength = dict(self.strength)

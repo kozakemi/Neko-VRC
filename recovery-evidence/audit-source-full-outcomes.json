@@ -1,0 +1,223 @@
+{
+  "run": 237,
+  "failures": [
+    [
+      "test_ble_standalone.StandaloneCoyoteTests.test_legacy_sendwave_uses_ble_router_without_app",
+      "AssertionError: False is not true"
+    ],
+    [
+      "test_bluetooth.BLETests.test_coyote_soft_limit_written_on_connect_and_hot_save",
+      "AssertionError: b'\\xbfnn\\x00\\x00\\x00\\x00' != b'\\xbfdd\\x00\\x00\\x00\\x00'"
+    ],
+    [
+      "test_core.ChatboxTests.test_legacy_coyote_uses_effective_upper_limits",
+      "+ 郊狼 MAX A:70 B:60"
+    ],
+    [
+      "test_core.ChatboxTests.test_multi_device_status_contains_only_device_lines",
+      "+ 负鼠 MAX A:60 B:50"
+    ],
+    [
+      "test_core.ChatboxUpdateTests.test_cleanup_clears_existing_display_and_closes_socket",
+      "Actual: not called."
+    ],
+    [
+      "test_core.ChatboxUpdateTests.test_connected_updates_still_respect_refresh_interval",
+      "AssertionError: 0 != 1"
+    ],
+    [
+      "test_core.ChatboxUpdateTests.test_detailed_multi_device_output_is_only_limits",
+      "AssertionError: Expected 'send_message' to be called once. Called 0 times."
+    ],
+    [
+      "test_core.ChatboxUpdateTests.test_disconnect_clears_once_without_waiting_for_interval",
+      "AssertionError: 0 != 2"
+    ],
+    [
+      "test_core.ChatboxUpdateTests.test_failed_clear_is_retried",
+      "AssertionError: None is not true"
+    ],
+    [
+      "test_core.ChatboxUpdateTests.test_one_device_disconnects_removes_only_its_line_immediately",
+      "AssertionError: 0 != 2"
+    ],
+    [
+      "test_core.ChatboxUpdateTests.test_reconnect_updates_immediately",
+      "AssertionError: 0 != 3"
+    ],
+    [
+      "test_core.ConfigAndApiTests.test_map_request_respects_each_device_channel_switch (switches=(True, False, False, True), channels=('A',))",
+      "+ [1.0, 0.0, 0.0, 0.0]"
+    ],
+    [
+      "test_core.ConfigAndApiTests.test_map_request_respects_each_device_channel_switch (switches=(True, False, False, True), channels=('B',))",
+      "+ [0.0, 0.0, 0.0, 1.0]"
+    ],
+    [
+      "test_core.ConfigAndApiTests.test_map_request_respects_each_device_channel_switch (switches=(True, False, False, True), channels=('A', 'B'))",
+      ""
+    ],
+    [
+      "test_core.ConfigAndApiTests.test_map_request_respects_each_device_channel_switch (switches=(False, False, False, False), channels=('A',))",
+      "+ [0.0, 0.0, 0.0, 0.0]"
+    ],
+    [
+      "test_core.ConfigAndApiTests.test_map_request_respects_each_device_channel_switch (switches=(False, False, False, False), channels=('B',))",
+      "+ [0.0, 0.0, 0.0, 0.0]"
+    ],
+    [
+      "test_core.ConfigAndApiTests.test_map_request_respects_each_device_channel_switch (switches=(False, False, False, False), channels=('A', 'B'))",
+      ""
+    ],
+    [
+      "test_core.ShockHandlerTests.test_all_source_switch_combinations_only_use_enabled_inputs (device='coyote', flags=(False, False, False, False, True))",
+      "AssertionError: 0.7 != 0"
+    ],
+    [
+      "test_core.ShockHandlerTests.test_all_source_switch_combinations_only_use_enabled_inputs (device='coyote', flags=(False, False, True, False, True))",
+      "AssertionError: 0.7 != 0.5"
+    ],
+    [
+      "test_core.ShockHandlerTests.test_all_source_switch_combinations_only_use_enabled_inputs (device='coyote', flags=(False, True, False, False, True))",
+      "AssertionError: 0.7 != 0.4"
+    ],
+    [
+      "test_core.ShockHandlerTests.test_all_source_switch_combinations_only_use_enabled_inputs (device='coyote', flags=(False, True, True, False, True))",
+      "AssertionError: 0.7 != 0.5"
+    ],
+    [
+      "test_core.ShockHandlerTests.test_all_source_switch_combinations_only_use_enabled_inputs (device='coyote', flags=(True, False, False, False, True))",
+      "AssertionError: 0.7 != 0.3"
+    ],
+    [
+      "test_core.ShockHandlerTests.test_all_source_switch_combinations_only_use_enabled_inputs (device='coyote', flags=(True, False, True, False, True))",
+      "AssertionError: 0.7 != 0.5"
+    ],
+    [
+      "test_core.ShockHandlerTests.test_all_source_switch_combinations_only_use_enabled_inputs (device='coyote', flags=(True, True, False, False, True))",
+      "AssertionError: 0.7 != 0.4"
+    ],
+    [
+      "test_core.ShockHandlerTests.test_all_source_switch_combinations_only_use_enabled_inputs (device='coyote', flags=(True, True, True, False, True))",
+      "AssertionError: 0.7 != 0.5"
+    ],
+    [
+      "test_core.ShockHandlerTests.test_all_source_switch_combinations_only_use_enabled_inputs (device='opossum', flags=(False, False, False, False, True))",
+      "AssertionError: 0.7 != 0"
+    ],
+    [
+      "test_core.ShockHandlerTests.test_all_source_switch_combinations_only_use_enabled_inputs (device='opossum', flags=(False, False, True, False, True))",
+      "AssertionError: 0.7 != 0.5"
+    ],
+    [
+      "test_core.ShockHandlerTests.test_all_source_switch_combinations_only_use_enabled_inputs (device='opossum', flags=(False, True, False, False, True))",
+      "AssertionError: 0.7 != 0.4"
+    ],
+    [
+      "test_core.ShockHandlerTests.test_all_source_switch_combinations_only_use_enabled_inputs (device='opossum', flags=(False, True, True, False, True))",
+      "AssertionError: 0.7 != 0.5"
+    ],
+    [
+      "test_core.ShockHandlerTests.test_all_source_switch_combinations_only_use_enabled_inputs (device='opossum', flags=(True, False, False, False, True))",
+      "AssertionError: 0.7 != 0.3"
+    ],
+    [
+      "test_core.ShockHandlerTests.test_all_source_switch_combinations_only_use_enabled_inputs (device='opossum', flags=(True, False, True, False, True))",
+      "AssertionError: 0.7 != 0.5"
+    ],
+    [
+      "test_core.ShockHandlerTests.test_all_source_switch_combinations_only_use_enabled_inputs (device='opossum', flags=(True, True, False, False, True))",
+      "AssertionError: 0.7 != 0.4"
+    ],
+    [
+      "test_core.ShockHandlerTests.test_all_source_switch_combinations_only_use_enabled_inputs (device='opossum', flags=(True, True, True, False, True))",
+      "AssertionError: 0.7 != 0.5"
+    ],
+    [
+      "test_core.ShockHandlerTests.test_any_selected_plug_with_positive_depth_keeps_lms_blocked",
+      "AssertionError: 1.0 != 0.2"
+    ],
+    [
+      "test_core.ShockHandlerTests.test_availability_hints_follow_catalog_selected_zones_and_switches",
+      "AssertionError: 'PCS 回退已启用' not found in '无 Socket/Plug 深度；PCS 触发已启用，可启用 LMS 触发'"
+    ],
+    [
+      "test_core.ShockHandlerTests.test_closed_sources_cannot_bypass_switches_via_extra_wildcard",
+      "AssertionError: False is not true"
+    ],
+    [
+      "test_core.ShockHandlerTests.test_disabled_plug_still_detects_attachment_for_enabled_lms",
+      "AssertionError: '/avatar/parameters/OGB/Pen/Test/PenSelf' not found in {'/avatar/parameters/SoundPad/Page': ('panel', 'value'), '/avatar/parameters/SoundPad/Volume': ('panel', 'value'), '/avatar/parameters/SoundPad/PanelControl': ('panel', 'value'), '/avatar/parameters/SoundPad/Button/1': ('panel', 'value'), '/avatar/parameters/SoundPad/Button/2': ('panel', 'value'), '/avatar/parameters/SoundPad/Button/3': ('panel', 'value'), '/avatar/parameters/SoundPad/Button/4': ('panel', 'value'), '/avatar/parameters/SoundPad/Button/5': ('panel', 'value'), '/avatar/parameters/SoundPad/Button/6': ('panel', 'value'), '/avatar/parameters/SoundPad/Button/7': ('panel', 'value'), '/avatar/parameters/SoundPad/Button/8': ('panel', 'value'), '/avatar/parameters/SoundPad/Button/9': ('panel', 'value'), '/avatar/parameters/SoundPad/Button/10': ('panel', 'value'), '/avatar/parameters/SoundPad/Button/11': ('panel', 'value'), '/avatar/parameters/SoundPad/Button/12': ('panel', 'value'), '/avatar/parameters/SoundPad/Button/13': ('panel', 'value'), '/avatar/parameters/SoundPad/Button/14': ('panel', 'value'), '/avatar/parameters/SoundPad/Button/15': ('panel', 'value'), '/avatar/parameters/SoundPad/Button/16': ('panel', 'value'), '/avatar/parameters/SoundPad/Button/17': ('panel', 'value'), '/avatar/parameters/SoundPad/Button/18': ('panel', 'value'), '/avatar/parameters/SoundPad/Button/19': ('panel', 'value'), '/avatar/parameters/SoundPad/Button/20': ('panel', 'value'), '/avatar/parameters/SoundPad/Button/21': ('panel', 'value'), '/avatar/parameters/SoundPad/Button/22': ('panel', 'value'), '/avatar/parameters/SoundPad/Toggle': ('panel', 'value'), '/avatar/parameters/VF*_SoundPad/Toggle': ('panel', 'value'), '/avatar/parameters/EyeHeightAsMeters': ('avatar_scale', 'value'), '/avatar/parameters/OGB/Orf/TestSocket/PenSelfNewRoot': ('sps_socket', 'PenSelfNewRoot'), '/avatar/parameters/OGB/Orf/TestSocket/PenSelfNewTip': ('sps_socket', 'PenSelfNewTip'), '/avatar/parameters/OGB/Orf/TestSocket/PenOthersNewRoot': ('sps_socket', 'PenOthersNewRoot'), '/avatar/parameters/OGB/Orf/TestSocket/PenOthersNewTip': ('sps_socket', 'PenOthersNewTip'), '/avatar/parameters/OGB/Orf/TestSocket/PenSelf': ('sps_socket', 'PenSelf'), '/avatar/parameters/OGB/Orf/TestSocket/PenOthers': ('sps_socket', 'PenOthers'), '/avatar/parameters/OGB/Orf/TestSocket/PenOthersClose': ('sps_socket', 'PenOthersClose'), '/avatar/parameters/Shock/TouchAreaA': ('extra', 'value'), '/avatar/parameters/lms/contact/proximity': ('lms', 'value')}"
+    ],
+    [
+      "test_core.ShockHandlerTests.test_hot_disabling_every_source_clears_old_strength_and_bindings",
+      "Diff is 1771 characters long. Set self.maxDiff to None to see it."
+    ],
+    [
+      "test_core.ShockHandlerTests.test_lms_cannot_bypass_gate_through_extra_parameter_binding",
+      "AssertionError: 1.0 != 0.2"
+    ],
+    [
+      "test_core.ShockHandlerTests.test_pcs_and_lms_fallbacks_keep_plug_extra_and_map_rules",
+      "AssertionError: 1.0 != 0.6"
+    ],
+    [
+      "test_core.ShockHandlerTests.test_positive_self_or_other_plug_blocks_lms_until_withdrawal (signal='PenSelf')",
+      "AssertionError: 1.0 != 0.1"
+    ],
+    [
+      "test_core.ShockHandlerTests.test_positive_self_or_other_plug_blocks_lms_until_withdrawal (signal='PenOthers')",
+      "AssertionError: 1.0 != 0.1"
+    ],
+    [
+      "test_core.WaveformProtocolTests.test_pure_coyote_waveform_has_no_time_envelope",
+      "AssertionError: '纯粹' unexpectedly found in ('闹钟', '精准打击', '暗涌', '舒脉', '梯形波动', '机车声浪', '余震', '持续冲击', '曲线压缩', '脉搏', '回环扩散', '间歇节律', '踏浪起伏', '循环推进', '树冠脉冲', '愉悦攀登', '持续降速', '随机节奏', '跳跳糖', '相位偏移', '纯粹')"
+    ],
+    [
+      "test_live_settings.LiveSettingsTests.test_diagnostics_logs_computed_value_and_not_modulated_samples",
+      "AssertionError: 0 != 4"
+    ],
+    [
+      "test_ogb_heartbeat.RunLogLocationTests.test_production_backend_writes_next_to_frontend_and_exposes_path",
+      "AssertionError: '郊狼 A：计算 35 / 实际 未反馈' not found in '17:38:02  郊狼 A：目标 35 / 输出 0 / 反馈 未反馈'"
+    ],
+    [
+      "test_output_limits.AppLimitTests.test_old_feedback_and_repeated_snapshot_do_not_repeat_plus_30",
+      "+ [(0, 30), (1, 30)]"
+    ],
+    [
+      "test_output_limits.AppLimitTests.test_snapshot_remains_json_serializable",
+      "AssertionError: 'pending_strength' unexpectedly found in {'slot_id': 'test', 'device_type': 'COYOTE_030', 'device_kind': 'coyote', 'device_name': None, 'strength': {'A': 0, 'B': 0}, 'reported_strength': {'A': 0, 'B': 0}, 'reported_strength_at': {'A': 1186098.862010583, 'B': 1186098.8620125}, 'reported_strength_revision': {'A': 1, 'B': 1}, 'pending_strength': {'A': 0, 'B': 0}, 'strength_max': {'A': 200, 'B': 200}, 'channel_output_ready': {'A': None, 'B': None}, 'generation': 1, 'communication_latency': None, 'upper_strength': {'A': 30, 'B': 30}}"
+    ],
+    [
+      "test_output_limits.BLELimitTests.test_lowering_pending_100_to_30_does_not_wait_for_ack",
+      "AssertionError: b'\\xb0/\\x1e\\x00\\n\\n\\n\\ndddd\\n\\n\\n\\n\\x00\\x00\\x00\\x00' != b'\\xbf\\x1e\\x1e\\x00\\x00\\x00\\x00'"
+    ]
+  ],
+  "errors": [
+    [
+      "test_bluetooth.RouterTests.test_mixed_routes_and_hot_switch_do_not_duplicate",
+      "TypeError: Mock.keys() returned a non-iterable (type Mock)"
+    ],
+    [
+      "unittest.loader._FailedTest.test_desktop_runtime",
+      ""
+    ],
+    [
+      "test_frontend_launcher.FrontendLauncherTests.test_explicit_wpf_does_not_launch_packaged_winui",
+      "AttributeError: module 'subprocess' has no attribute 'CREATE_NO_WINDOW'"
+    ],
+    [
+      "test_frontend_launcher.FrontendLauncherTests.test_packaged_winui_entry",
+      "AttributeError: module 'subprocess' has no attribute 'CREATE_NO_WINDOW'"
+    ],
+    [
+      "test_frontend_launcher.FrontendLauncherTests.test_source_defaults_to_winui_not_wpf",
+      "RuntimeError: 请先构建 WinUI 3 前端，或使用完整的 Neko-VRC 发布包。"
+    ],
+    [
+      "test_output_limits.AppLimitTests.test_trace_correlates_delta_request_and_above_cap_feedback",
+      "KeyError: 'delta'"
+    ]
+  ]
+}

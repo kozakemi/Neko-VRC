@@ -110,7 +110,7 @@ class DeviceRouter:
                 plan['attachment'] = attachment
             (wave_frame, output) = (plan['frame'], plan['output'])
             selected_deadline = plan.get('deadline', deadline)
-            replace_frame = output > 0 and (sources is not None and previous_source != plan.get('source_id') or (replace and previous_target != plan['target']))
+            replace_frame = output > 0 and (sources is not None and (previous_source != plan.get('source_id') or previous_waveform != plan.get('waveform')) or (replace and previous_target != plan['target']))
             try:
                 if state['transport'] == 'bluetooth':
                     host = self.hosts[device_kind]

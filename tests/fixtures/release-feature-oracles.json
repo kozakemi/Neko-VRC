@@ -1,0 +1,18 @@
+{
+  "soundpad": {
+    "samples": 4000,
+    "sha256": "b1ad1bf9f649f04a5ebb45120a03fca26c759c8acbd7a3f53d3dae11a1f4eee4"
+  },
+  "depth_and_ogb": {
+    "samples": 1648,
+    "sha256": "eb40ff2b466fc888997d2462ed89fa1b7bb701b24748189cbbcb668efb272e7d"
+  },
+  "playlist": {
+    "samples": 480,
+    "sha256": "433845a904edc911ddb5f58429d778fdd7b76a045efd9d8593697bba883f6234"
+  },
+  "integration": {
+    "samples": 6,
+    "sha256": "9977819c14deb742e4e184ec8ac68d24121a5ae7c6a6f398c3154d2fcc2216d7"
+  }
+}

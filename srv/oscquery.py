@@ -134,11 +134,8 @@ class VRChatOSCQueryClient:
                 raise ValueError('VRChat HOST_INFO 超过 64 KiB。')
             info = json.loads(payload.decode('utf-8'))
             port = _node_member(info, 'OSC_PORT')
-            if type(port) is int:
-                if 1 <= port:
-                    if not port <= 65535:
-                        raise ValueError('VRChat HOST_INFO 没有有效的 OSC_PORT。')
-                        raise ValueError('VRChat HOST_INFO 没有有效的 OSC_PORT。')
+            if type(port) is not int or not 1 <= port <= 65535:
+                raise ValueError('VRChat HOST_INFO 没有有效的 OSC_PORT。')
             if _node_member(info, 'OSC_TRANSPORT', 'UDP') != 'UDP':
                 raise ValueError('VRChat OSC 接收端不是 UDP。')
             host = _node_member(info, 'OSC_IP') or urlsplit(endpoint).hostname

@@ -252,11 +252,10 @@ class DGV4Connection:
             channel_state = slot_state.get(f'channel{channel}') or {}
             status = props.get(f'channel{channel}Status')
             output_ready = None
-            if state['device_type'] == 'COYOTE_030' and type(status) is int:
-                if 0 <= status <= 4:
-                    output_ready = status == 2
-                elif state['device_kind'] == 'opossum' and type(status) is bool:
-                    output_ready = status
+            if state['device_type'] == 'COYOTE_030' and type(status) is int and 0 <= status <= 4:
+                output_ready = status == 2
+            elif state['device_kind'] == 'opossum' and type(status) is bool:
+                output_ready = status
             if channel_state.get('isMuted') is True:
                 output_ready = False
             state['channel_output_ready'][channel] = output_ready
@@ -422,9 +421,8 @@ class DGV4Connection:
             frames = json.loads(wavestr)
         except (TypeError, json.JSONDecodeError) as exc:
             raise ValueError('Invalid V4 waveform JSON.') from exc
-        if frames:
-            if not all((isinstance(frame, str) for frame in frames)):
-                raise ValueError('V4 waveform must contain hexadecimal string frames.')
+        if not frames or not all(isinstance(frame, str) for frame in frames):
+            raise ValueError('V4 waveform must contain hexadecimal string frames.')
         sent = False
         for state in tuple(self.device_states.values()):
             if slot_id is not None and state['slot_id'] != slot_id:

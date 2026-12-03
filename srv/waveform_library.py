@@ -130,13 +130,8 @@ class WaveformLibrary:
         payload = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
         if len(payload.encode('utf-8')) > MAX_MANIFEST:
             raise ValueError('波形库容量超限。')
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        temporary = self.path.with_suffix('.tmp')
-        with temporary.open('w', encoding='utf-8') as stream:
-            stream.write(payload)
-            stream.flush()
-            os.fsync(stream.fileno())
-        os.replace(temporary, self.path)
+        from srv.persistence import atomic_write_text
+        atomic_write_text(self.path, payload)
         self.data = data
 
     def attach(self, settings):
