@@ -11,7 +11,7 @@ def validate_response(values):
         raise ValueError('动态响应设置无效。')
     for name, maximum in (('rise_time', 5), ('fall_time', 5), ('boost_percent', 100), ('frequency_start', 10), ('frequency_full', 10), ('stroke_start', 1), ('stroke_full', 1)):
         value = result[name]
-        if type(value) not in (int, float) or not math.isfinite(value) or not 0 <= value <= maximum:
+        if type(value) not in (int, float) or not 0 <= value <= maximum or not math.isfinite(value):
             raise ValueError(f'动态响应 {name} 无效。')
     if result['frequency_full'] <= result['frequency_start'] or result['stroke_full'] <= result['stroke_start']:
         raise ValueError('完整加成阈值必须高于起始阈值。')

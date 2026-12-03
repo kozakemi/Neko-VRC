@@ -46,7 +46,8 @@ def serve_stream(stream, api, heartbeat_timeout=60):
             last_request = time.monotonic()
             request = {}
             try:
-                request = validate_request(json.loads(line))
+                request = json.loads(line)
+                request = validate_request(request)
                 result = api.dispatch(request.get('method'), request.get('data'))
                 response = {'id': request['id'], 'ok': True, 'data': result}
             except Exception as exc:

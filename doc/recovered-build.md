@@ -30,3 +30,5 @@ python -m venv .venv
 Chatbox 另有 2048 组原版字节码输出对照，覆盖显示开关、多设备、空闲/禁用通道、波形名、面板网格和长度限制；OSC 刷新、断连清空、发送失败重试序列也与原版对照。结果见 `recovery-evidence/chatbox-parity.json`，CI 持续核验输出摘要。此前 `2bf85f6` 产物存在通道文本被跳过的问题，不应作为 Chatbox 一致性依据。
 
 全面发行版对照与本轮控制流遗漏修复见 [恢复排查记录](release-recovery-audit.md)，包含模块清单、行为摘要和验证边界。
+
+剩余 64 个差异对象的逐项结论与本轮修复见 [代码对象复核](code-object-review-64.md)，包含等价、授权差异、子对象传播和已修复项。

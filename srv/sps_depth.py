@@ -17,18 +17,18 @@ SPS_TRIGGER_TYPES = (SPS_SOCKET, SPS_PLUG)
 
 @dataclass(frozen=True)
 class SPSZone:
-    kind: 'str'
-    zone_id: 'str'
-    label: 'str'
+    kind: str
+    zone_id: str
+    label: str
 
 @dataclass(frozen=True)
 class AvatarSPSConfig:
-    avatar_id: 'str'
-    avatar_name: 'str'
-    path: 'Path'
-    sockets: 'tuple[SPSZone, ...]'
-    plugs: 'tuple[SPSZone, ...]'
-    numeric_parameter_paths: 'tuple[str, ...]' = ()
+    avatar_id: str
+    avatar_name: str
+    path: Path
+    sockets: tuple[SPSZone, ...]
+    plugs: tuple[SPSZone, ...]
+    numeric_parameter_paths: tuple[str, ...] = ()
 
 def _zone_from_parameter(parameter):
     name = parameter.get('name')

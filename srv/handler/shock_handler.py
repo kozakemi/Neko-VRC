@@ -346,15 +346,12 @@ class ShockHandler(BaseHandler):
                         calculator.depth_calculator.has_close_gate = parameter.address('PenOthersClose') in self.avatar_parameter_paths
                     calculator.update(parameter.signal, raw_value)
             else:
-                if not source == SPS_SOCKET or self.socket_enabled:
-                    if source == SPS_PLUG and (not self.plug_enabled):
-                        return
+                if (source == SPS_SOCKET and not self.socket_enabled) or (source == SPS_PLUG and not self.plug_enabled):
+                    return
                 parameter = parse_ogb_parameter(address)
-                if parameter is not None:
-                    if parameter.is_depth:
-                        if source != (SPS_SOCKET if parameter.canonical_kind == 'Orf' else SPS_PLUG):
-                            logger.warning(f'Channel {self.channel} ignored malformed SPS address: {address}')
-                            return
+                if parameter is None or not parameter.is_depth or source != (SPS_SOCKET if parameter.canonical_kind == 'Orf' else SPS_PLUG):
+                    logger.warning(f'Channel {self.channel} ignored malformed SPS address: {address}')
+                    return
                 signal = parameter.signal
                 zone = parameter.zone_id
                 key = (source, zone)

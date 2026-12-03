@@ -26,11 +26,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--reference', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--suite', choices=('features', 'objects'), default='features')
     args = parser.parse_args()
+    if args.suite == 'objects':
+        from tests.test_recovered_object_review import MODULES as modules_to_check, traces as run_scenarios
+    else:
+        modules_to_check, run_scenarios = MODULES, traces
     if sys.version_info[:2] != (3, 10):
         parser.error('Use Python 3.10 for the release modules')
     source, original = {}, {}
-    for name in MODULES:
+    for name in modules_to_check:
         source[name] = importlib.import_module(name)
         path = args.reference / Path(*name.split('.')).with_suffix('.pyc')
         parent, _, leaf = name.rpartition('.')
@@ -41,7 +46,7 @@ def main():
         sys.modules[alias] = module
         loader.exec_module(module)
         original[name] = module
-    expected, actual = asyncio.run(traces(original)), asyncio.run(traces(source))
+    expected, actual = asyncio.run(run_scenarios(original)), asyncio.run(run_scenarios(source))
     report = {}
     for feature in expected:
         if expected[feature] != actual[feature]:

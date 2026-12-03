@@ -9,7 +9,7 @@ from srv import DEFAULT_WAVE, add_ws_connection, get_ws_connections, remove_ws_c
 class DGWSMessage:
     HEARTBEAT = json.dumps({'type': 'heartbeat', 'clientId': '', 'targetId': '', 'message': '200'})
 
-    def __init__(self, type, clientId='', targetId='', message=''):
+    def __init__(self, type, clientId='', targetId='', message='') -> None:
         self.type = type
         self.clientId = clientId
         self.targetId = targetId

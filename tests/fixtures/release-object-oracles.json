@@ -1,0 +1,66 @@
+{
+  "expressions": {
+    "samples": 325,
+    "sha256": "3cad1f5d4cfddbedc1a14db9970396cace3765414a38214d3d4a497ade520562"
+  },
+  "feedback": {
+    "samples": 600,
+    "sha256": "0d01e5efdc21c9037c6e22524f49a81d408422dc2a2dab066baffa64885ad2df"
+  },
+  "ipc": {
+    "samples": 3,
+    "sha256": "389e51d418dadec7942edfb475852497023b8135fa92836f4651f80e1255f2c4"
+  },
+  "metadata": {
+    "samples": 3,
+    "sha256": "5d6233fe66761f984158a68b81457d1e8ccead8cafc508afca16b48921177981"
+  },
+  "receiver": {
+    "samples": 112,
+    "sha256": "88af5df9076baedd08de9b384759dfe6d48cbac3092f61cb9934bbc364256bb8"
+  },
+  "protocol": {
+    "samples": 68,
+    "sha256": "f21e8876fa2f8a1013f497b0a70117e83fa1099a483186be3f18a47e27fbaea7"
+  },
+  "timing": {
+    "samples": 16,
+    "sha256": "5084867762cf95fc98fa5c7edd08f114f5d339e7568a5f0d14e556875e3a576c"
+  },
+  "world_execution": {
+    "samples": 24,
+    "sha256": "5075d610e6fd2c18b4b92ca885c063779d56b05190a7034c24bc510359db7554"
+  },
+  "service_lifecycle": {
+    "samples": 7,
+    "sha256": "8dd23bf46635b49bd40ca73bf084c05fb546cc8e775dc3dfd07a892d14bc2ac1"
+  },
+  "world_reader": {
+    "samples": 4,
+    "sha256": "5d1c44e4faa9803fdef806d65f5664da6650193874d87fab548a186561f5a71f"
+  },
+  "routing_locks": {
+    "samples": 4,
+    "sha256": "fc2c135c2e09157a8cf89062f396640cf81774b35c70130d1d860c9d66296d02"
+  },
+  "web_and_repeat": {
+    "samples": 14,
+    "sha256": "5bfeffa382551035b2318ff8cdd0ab3628f0246bec61e16a1e882600b9b4d503"
+  },
+  "ble_worker": {
+    "samples": 9,
+    "sha256": "fb9141583adc0ed8e47b5fb94573a67153979a9674d84b84f33aeaf3b32816d2"
+  },
+  "send_wave": {
+    "samples": 24,
+    "sha256": "b1cd71fc0ae12575477f3c59045f0309fd819cfd10b7ac6a5e4d471b54be0c15"
+  },
+  "winner_and_avatar": {
+    "samples": 224,
+    "sha256": "36e22be94a41957d5d0e32945a94d0241140d3121b8e6183607b4c89e31fd42a"
+  },
+  "avatar_file_and_library": {
+    "samples": 12,
+    "sha256": "3c7d5a7cc9e42586ee1f0aaeebbabb48b21e9947d9dbef0cd52e4f495b5b456f"
+  }
+}

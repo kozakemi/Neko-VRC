@@ -1,0 +1,649 @@
+{
+  "baseline_commit": "e8e6a03d4a8abfc11df0f43406d21238594f9f4c",
+  "baseline_inventory_sha256": "5272eae76c27193c6142e4f9ccda8569f74502a19e6b2814ba2c2544d90bb07a",
+  "reviewed": 64,
+  "pending": 0,
+  "limits": "Static instruction/control-flow review plus deterministic module-isolation scenarios; not a proof for all inputs or hardware. Existing intentional diagnostic/config/launcher changes remain explicit.",
+  "objects": [
+    {
+      "id": 1,
+      "file": "shocking_vrchat.py",
+      "symbol": "_world_response",
+      "status": "equivalent",
+      "reason": "条件表达式展开为两个 return，HTTP 200/503、JSON 与 no-store 相同。",
+      "evidence": "web_and_repeat",
+      "now_instruction_match": false,
+      "source_sha256": "3e9be3412e308717298ddf5e42b6ea7622a94c87e768e84899831ab6d15be4d1"
+    },
+    {
+      "id": 2,
+      "file": "shocking_vrchat.py",
+      "symbol": "broadcast_repeated_wave",
+      "status": "equivalent",
+      "reason": "调用与循环相同，列表推导的失败分支经回跳指令或直接回到循环头。",
+      "evidence": "web_and_repeat",
+      "now_instruction_match": false,
+      "source_sha256": "3e9be3412e308717298ddf5e42b6ea7622a94c87e768e84899831ab6d15be4d1"
+    },
+    {
+      "id": 3,
+      "file": "shocking_vrchat.py",
+      "symbol": "broadcast_repeated_wave.<listcomp>",
+      "status": "equivalent",
+      "reason": "三重过滤的短路目标不同，但最终回到同一 FOR_ITER，非匹配 handler 均跳过。",
+      "evidence": "web_and_repeat",
+      "now_instruction_match": false,
+      "source_sha256": "3e9be3412e308717298ddf5e42b6ea7622a94c87e768e84899831ab6d15be4d1"
+    },
+    {
+      "id": 4,
+      "file": "shocking_vrchat.py",
+      "symbol": "DeviceRuntime",
+      "status": "container",
+      "reason": "类体自身构造指令无差异；递归指纹受 _run_services 与列表推导影响。",
+      "evidence": "service_lifecycle; existing RuntimeTests",
+      "now_instruction_match": false,
+      "source_sha256": "3e9be3412e308717298ddf5e42b6ea7622a94c87e768e84899831ab6d15be4d1"
+    },
+    {
+      "id": 5,
+      "file": "shocking_vrchat.py",
+      "symbol": "DeviceRuntime._run_services",
+      "status": "equivalent",
+      "reason": "独立 task 变量改为列表统一 cancel/gather；正常退出、端口回退及五类失败后的资源状态对照相同。",
+      "evidence": "service_lifecycle; existing RuntimeTests",
+      "now_instruction_match": false,
+      "source_sha256": "3e9be3412e308717298ddf5e42b6ea7622a94c87e768e84899831ab6d15be4d1"
+    },
+    {
+      "id": 6,
+      "file": "shocking_vrchat.py",
+      "symbol": "main",
+      "status": "intentional",
+      "reason": "保留已授权的恢复版启动路径，避免启动旧版 Debug 前端；这是明确功能适配。",
+      "evidence": "ValidationTests.test_source_launcher_selects_recovered_product",
+      "now_instruction_match": false,
+      "source_sha256": "3e9be3412e308717298ddf5e42b6ea7622a94c87e768e84899831ab6d15be4d1"
+    },
+    {
+      "id": 7,
+      "file": "srv/channel_modulation.py",
+      "symbol": "maximum_addition",
+      "status": "equivalent",
+      "reason": "随机增量与定时增量的条件求和被展开；合法配置域内结果相同。",
+      "evidence": "expressions",
+      "now_instruction_match": false,
+      "source_sha256": "45502a6ce0b1d5bf5f0301c528c61b9407275fe7a73e42284922906a6c89289c"
+    },
+    {
+      "id": 8,
+      "file": "srv/config_manager.py",
+      "symbol": "<dictcomp>#2",
+      "status": "fixed_initialization",
+      "reason": "修复 device_kind 被包装为单元素 tuple 的键。此前运行时被 recovered_defaults 覆盖，现初始化代码本身也与参考匹配。",
+      "evidence": "current bytecode exact match; prior 154-constant audit",
+      "now_instruction_match": true,
+      "source_sha256": "629a8bcf5ebd7c1d4bd5ecb4a6e1800109df970e22f5590575e4a7a91d876131"
+    },
+    {
+      "id": 9,
+      "file": "srv/config_manager.py",
+      "symbol": "validate_config",
+      "status": "intentional",
+      "reason": "保留既有严格整数校验：通道上限与频率不接受 bool。与原版 isinstance(int) 接受 bool 的边界差异显式保留。",
+      "evidence": "SourceContractTests.test_integer_fields_reject_booleans",
+      "now_instruction_match": false,
+      "source_sha256": "629a8bcf5ebd7c1d4bd5ecb4a6e1800109df970e22f5590575e4a7a91d876131"
+    },
+    {
+      "id": 10,
+      "file": "srv/connector/bluetooth.py",
+      "symbol": "BLEHost",
+      "status": "container",
+      "reason": "类体自身构造指令相同；差异来自 _write_output 和 _run 子对象。",
+      "evidence": "protocol; ble_worker; existing BLERecoveryTests",
+      "now_instruction_match": false,
+      "source_sha256": "95ae68ff90f7fcef094892ea06b767948fc584fa7e4b50524bc3c3c77f22b3ea"
+    },
+    {
+      "id": 11,
+      "file": "srv/connector/bluetooth.py",
+      "symbol": "BLEHost._write_output",
+      "status": "equivalent",
+      "reason": "原始代码对象仅将 now/needs_report 和 pending/zero_override 改为并行赋值，期间无 await。运行时强度修补是独立包装层，不以该对象指纹代替其验证。",
+      "evidence": "existing tests.test_recovery_source.BLERecoveryTests; own-instruction diff",
+      "now_instruction_match": false,
+      "source_sha256": "95ae68ff90f7fcef094892ea06b767948fc584fa7e4b50524bc3c3c77f22b3ea"
+    },
+    {
+      "id": 12,
+      "file": "srv/connector/bluetooth.py",
+      "symbol": "BLEHost._run",
+      "status": "equivalent",
+      "reason": "源码删除了循环正常 return 之后不可达的第二段 return；异常关闭与取消重抛相同。",
+      "evidence": "ble_worker",
+      "now_instruction_match": false,
+      "source_sha256": "95ae68ff90f7fcef094892ea06b767948fc584fa7e4b50524bc3c3c77f22b3ea"
+    },
+    {
+      "id": 13,
+      "file": "srv/connector/coyotev3ws.py",
+      "symbol": "DGWSMessage",
+      "status": "fixed_metadata",
+      "reason": "补回 __init__ 的 return: None 注解；原始类体现在完全匹配。",
+      "evidence": "metadata; current bytecode exact match",
+      "now_instruction_match": true,
+      "source_sha256": "f3f3a314ecbac88f368eb169e184c86e5fdfda49b0b656826abc519684ef30e6"
+    },
+    {
+      "id": 14,
+      "file": "srv/connector/coyotev3ws.py",
+      "symbol": "DGConnection",
+      "status": "container",
+      "reason": "类体自身构造指令相同；三个发送/有效期方法的子对象差异向上传播。",
+      "evidence": "protocol; send_wave",
+      "now_instruction_match": false,
+      "source_sha256": "f3f3a314ecbac88f368eb169e184c86e5fdfda49b0b656826abc519684ef30e6"
+    },
+    {
+      "id": 15,
+      "file": "srv/connector/coyotev3ws.py",
+      "symbol": "DGConnection.send_text",
+      "status": "equivalent",
+      "reason": "正常发送均返回 True；差异是 async with 吞异常后的落点。实际 asyncio.Lock.__aexit__ 不吞异常，失败仍向上传递。",
+      "evidence": "protocol",
+      "now_instruction_match": false,
+      "source_sha256": "f3f3a314ecbac88f368eb169e184c86e5fdfda49b0b656826abc519684ef30e6"
+    },
+    {
+      "id": 16,
+      "file": "srv/connector/coyotev3ws.py",
+      "symbol": "DGConnection._wave_current",
+      "status": "equivalent",
+      "reason": "短路指令写法不同，仍必须同时满足 active、epoch 匹配和 deadline 未到。",
+      "evidence": "protocol",
+      "now_instruction_match": false,
+      "source_sha256": "f3f3a314ecbac88f368eb169e184c86e5fdfda49b0b656826abc519684ef30e6"
+    },
+    {
+      "id": 17,
+      "file": "srv/connector/coyotev3ws.py",
+      "symbol": "DGConnection.send_wave",
+      "status": "equivalent",
+      "reason": "valid() 的 return 在 try 内外位置有差别；初始化状态下 valid 只读 epoch/deadline，过期、拒发、失败及正常发送行为相同。",
+      "evidence": "send_wave; protocol",
+      "now_instruction_match": false,
+      "source_sha256": "f3f3a314ecbac88f368eb169e184c86e5fdfda49b0b656826abc519684ef30e6"
+    },
+    {
+      "id": 18,
+      "file": "srv/connector/coyotev4ws.py",
+      "symbol": "DGV4Connection",
+      "status": "container",
+      "reason": "类体自身构造指令相同；_wave_current 与 send_wave 子对象导致递归差异。",
+      "evidence": "protocol; send_wave",
+      "now_instruction_match": false,
+      "source_sha256": "247db2951f61ab8db39aac0f192886306688d11699b0e93e3d94a14a181e14ef"
+    },
+    {
+      "id": 19,
+      "file": "srv/connector/coyotev4ws.py",
+      "symbol": "DGV4Connection._wave_current",
+      "status": "equivalent",
+      "reason": "保留 active、epoch、deadline 三项合取，短路落点不同。",
+      "evidence": "protocol",
+      "now_instruction_match": false,
+      "source_sha256": "247db2951f61ab8db39aac0f192886306688d11699b0e93e3d94a14a181e14ef"
+    },
+    {
+      "id": 20,
+      "file": "srv/connector/coyotev4ws.py",
+      "symbol": "DGV4Connection.send_wave",
+      "status": "equivalent",
+      "reason": "原版拒发后 continue 与源码 else 后 continue 回到同一设备迭代头；失效与发送异常均不再追加输出。",
+      "evidence": "send_wave; prior integration",
+      "now_instruction_match": false,
+      "source_sha256": "247db2951f61ab8db39aac0f192886306688d11699b0e93e3d94a14a181e14ef"
+    },
+    {
+      "id": 21,
+      "file": "srv/desktop_backend.py",
+      "symbol": "BackendAPI",
+      "status": "container",
+      "reason": "类体自身构造指令相同；日志格式函数与其内层 pair 导致递归差异。",
+      "evidence": "SourceContractTests.test_diagnostic_display_keeps_target_output_feedback",
+      "now_instruction_match": false,
+      "source_sha256": "18f9fdcc47c49eed32c440d34abf7f4fcaed7697fcfe7b8ef29302a7d8aed8bf"
+    },
+    {
+      "id": 22,
+      "file": "srv/desktop_backend.py",
+      "symbol": "BackendAPI._append_log",
+      "status": "intentional",
+      "reason": "保留已授权的目标/输出/反馈诊断展示，区别于原版计算/实际文字。",
+      "evidence": "SourceContractTests.test_diagnostic_display_keeps_target_output_feedback",
+      "now_instruction_match": false,
+      "source_sha256": "18f9fdcc47c49eed32c440d34abf7f4fcaed7697fcfe7b8ef29302a7d8aed8bf"
+    },
+    {
+      "id": 23,
+      "file": "srv/desktop_backend.py",
+      "symbol": "BackendAPI._append_log.pair",
+      "status": "intentional",
+      "reason": "保留 target/output/feedback 三字段及未反馈标记，属于既有诊断需求。",
+      "evidence": "SourceContractTests.test_diagnostic_display_keeps_target_output_feedback",
+      "now_instruction_match": false,
+      "source_sha256": "18f9fdcc47c49eed32c440d34abf7f4fcaed7697fcfe7b8ef29302a7d8aed8bf"
+    },
+    {
+      "id": 24,
+      "file": "srv/desktop_ipc.py",
+      "symbol": "serve_stream",
+      "status": "fixed_behavior",
+      "reason": "恢复先解析并保留 request，再校验；无效字段的回复继续携带原始请求 id，避免前端等待无法关联的响应。",
+      "evidence": "ipc; ObjectReviewOracleTests.test_invalid_ipc_request_keeps_its_id",
+      "now_instruction_match": false,
+      "source_sha256": "020d59e62318ce4c4b68116d1125231f34fde9869e4ed80b415953846bf14e50"
+    },
+    {
+      "id": 25,
+      "file": "srv/desktop_ipc.py",
+      "symbol": "serve_stream.read_loop",
+      "status": "equivalent",
+      "reason": "EOF 和超长请求的 break 合并为 or；关闭通知、None 哨兵及 api.close 仍执行。",
+      "evidence": "ipc",
+      "now_instruction_match": false,
+      "source_sha256": "020d59e62318ce4c4b68116d1125231f34fde9869e4ed80b415953846bf14e50"
+    },
+    {
+      "id": 26,
+      "file": "srv/device_router.py",
+      "symbol": "DeviceRouter",
+      "status": "container",
+      "reason": "类体自身构造指令相同；锁清理和设备快照推导子对象影响递归指纹。",
+      "evidence": "routing_locks; prior integration",
+      "now_instruction_match": false,
+      "source_sha256": "6dd4c113672c3b7fd9d5bca853e6ee250945ba61a1583a06668d1b10c5b92531"
+    },
+    {
+      "id": 27,
+      "file": "srv/device_router.py",
+      "symbol": "DeviceRouter.settings_update",
+      "status": "equivalent",
+      "reason": "源码在释放锁前清除 updating 标记，原版在后；该段无 await，同一事件循环的输出任务无法在两条同步语句之间执行。失败/取消后暂停、锁所有权和标记清理一致。",
+      "evidence": "routing_locks",
+      "now_instruction_match": false,
+      "source_sha256": "6dd4c113672c3b7fd9d5bca853e6ee250945ba61a1583a06668d1b10c5b92531"
+    },
+    {
+      "id": 28,
+      "file": "srv/device_router.py",
+      "symbol": "DeviceRouter.device_states",
+      "status": "equivalent",
+      "reason": "函数自身序列相同，差异来自蓝牙设备列表生成器的回跳落点。",
+      "evidence": "own-instruction diff; prior device/router regression",
+      "now_instruction_match": false,
+      "source_sha256": "6dd4c113672c3b7fd9d5bca853e6ee250945ba61a1583a06668d1b10c5b92531"
+    },
+    {
+      "id": 29,
+      "file": "srv/device_router.py",
+      "symbol": "DeviceRouter.device_states.<genexpr>#2",
+      "status": "equivalent",
+      "reason": "host.connected 与 transport 条件连续过滤的回跳经中间无条件跳转或直接抵达 FOR_ITER。",
+      "evidence": "jump-target inspection; prior device/router regression",
+      "now_instruction_match": false,
+      "source_sha256": "6dd4c113672c3b7fd9d5bca853e6ee250945ba61a1583a06668d1b10c5b92531"
+    },
+    {
+      "id": 30,
+      "file": "srv/handler/shock_handler.py",
+      "symbol": "ShockHandler",
+      "status": "container",
+      "reason": "类体自身构造指令相同；受参数清理、接收校验、深度分段与胜出源生成器影响。",
+      "evidence": "receiver; winner_and_avatar; expressions",
+      "now_instruction_match": false,
+      "source_sha256": "f36153eb40ecb18c35342151663a5fadf49db764451900f0564ad30d2c757cba"
+    },
+    {
+      "id": 31,
+      "file": "srv/handler/shock_handler.py",
+      "symbol": "ShockHandler.set_avatar_parameters",
+      "status": "equivalent",
+      "reason": "在 _track_task 的参数中选择协程，改为先分支再调用；两种路径均只创建一个对应协程并返回 None。",
+      "evidence": "winner_and_avatar",
+      "now_instruction_match": false,
+      "source_sha256": "f36153eb40ecb18c35342151663a5fadf49db764451900f0564ad30d2c757cba"
+    },
+    {
+      "id": 32,
+      "file": "srv/handler/shock_handler.py",
+      "symbol": "ShockHandler._receive_value",
+      "status": "fixed_behavior",
+      "reason": "修复两个遗漏：禁用插座仍接收；无法解析或非深度 SPS 参数没有提前返回。异常速度参数归零分支的布尔反写等价。",
+      "evidence": "receiver",
+      "now_instruction_match": false,
+      "source_sha256": "f36153eb40ecb18c35342151663a5fadf49db764451900f0564ad30d2c757cba"
+    },
+    {
+      "id": 33,
+      "file": "srv/handler/shock_handler.py",
+      "symbol": "ShockHandler._channel_depth",
+      "status": "equivalent",
+      "reason": "分段公式内的 B 通道条件改为外层 if；A=clamp(2d)，B=clamp(2d-1)，其他来源保持原值。",
+      "evidence": "expressions",
+      "now_instruction_match": false,
+      "source_sha256": "f36153eb40ecb18c35342151663a5fadf49db764451900f0564ad30d2c757cba"
+    },
+    {
+      "id": 34,
+      "file": "srv/handler/shock_handler.py",
+      "symbol": "ShockHandler._winner",
+      "status": "equivalent",
+      "reason": "自身指令相同，生成器中 extra.enabled 短路经无条件回跳或直接回到循环头。",
+      "evidence": "winner_and_avatar",
+      "now_instruction_match": false,
+      "source_sha256": "f36153eb40ecb18c35342151663a5fadf49db764451900f0564ad30d2c757cba"
+    },
+    {
+      "id": 35,
+      "file": "srv/handler/shock_handler.py",
+      "symbol": "ShockHandler._winner.<genexpr>",
+      "status": "equivalent",
+      "reason": "extra 未启用或值已过期均不产生候选；差异仅回跳路径。",
+      "evidence": "winner_and_avatar",
+      "now_instruction_match": false,
+      "source_sha256": "f36153eb40ecb18c35342151663a5fadf49db764451900f0564ad30d2c757cba"
+    },
+    {
+      "id": 36,
+      "file": "srv/ogb_parameters.py",
+      "symbol": "custom_parameter_patterns",
+      "status": "equivalent",
+      "reason": "有效配置下条件拼接、去重顺序与输出相同；无效缺字段配置应先由配置入口拒绝。",
+      "evidence": "expressions; prior depth_and_ogb",
+      "now_instruction_match": false,
+      "source_sha256": "3b11b3d1d960fba9bcfadbba41836c30a98081fdafd9d3d81300e100ec77e2f1"
+    },
+    {
+      "id": 37,
+      "file": "srv/ogb_parameters.py",
+      "symbol": "contact_strength_limit",
+      "status": "equivalent",
+      "reason": "可选上限的内层条件表达式改为两个 return；百分比、显式上限、默认半上限结果一致。",
+      "evidence": "expressions",
+      "now_instruction_match": false,
+      "source_sha256": "3b11b3d1d960fba9bcfadbba41836c30a98081fdafd9d3d81300e100ec77e2f1"
+    },
+    {
+      "id": 38,
+      "file": "srv/ogb_parameters.py",
+      "symbol": "OGBParameter",
+      "status": "container",
+      "reason": "类体自身构造指令相同；address 方法的条件表达式差异向上传播。",
+      "evidence": "expressions",
+      "now_instruction_match": false,
+      "source_sha256": "3b11b3d1d960fba9bcfadbba41836c30a98081fdafd9d3d81300e100ec77e2f1"
+    },
+    {
+      "id": 39,
+      "file": "srv/ogb_parameters.py",
+      "symbol": "OGBParameter.address",
+      "status": "equivalent",
+      "reason": "signal 为 None 时使用原信号，空字符串仍作为显式信号，不会被 or 错误替换。",
+      "evidence": "expressions",
+      "now_instruction_match": false,
+      "source_sha256": "3b11b3d1d960fba9bcfadbba41836c30a98081fdafd9d3d81300e100ec77e2f1"
+    },
+    {
+      "id": 40,
+      "file": "srv/ogb_parameters.py",
+      "symbol": "has_native_ogb_parameters",
+      "status": "equivalent",
+      "reason": "跳过非 advanced kind 的 continue，改为只在 advanced kind 时进入内层循环。",
+      "evidence": "prior depth_and_ogb; own-instruction diff",
+      "now_instruction_match": false,
+      "source_sha256": "3b11b3d1d960fba9bcfadbba41836c30a98081fdafd9d3d81300e100ec77e2f1"
+    },
+    {
+      "id": 41,
+      "file": "srv/oscquery.py",
+      "symbol": "parse_vrchat_avatar_node",
+      "status": "equivalent",
+      "reason": "observed_at 的条件参数改为分别构造结果；显式时间（包括 0）与缺省 perf_counter 分支保持语义。",
+      "evidence": "prior tests.test_oscquery_recovery; own-instruction diff",
+      "now_instruction_match": false,
+      "source_sha256": "60306a6036ef7de3856c99441f4e43d339de74682b3f2d5b180a70e9b1b6fb9c"
+    },
+    {
+      "id": 42,
+      "file": "srv/output_feedback.py",
+      "symbol": "OutputFeedback",
+      "status": "container",
+      "reason": "类体自身构造指令相同；observe 的局部并行赋值导致递归差异。",
+      "evidence": "feedback",
+      "now_instruction_match": false,
+      "source_sha256": "b8334318d105b684a8a36022881e12b1133fc9a4a0ea1086fe49d64158a4fade"
+    },
+    {
+      "id": 43,
+      "file": "srv/output_feedback.py",
+      "symbol": "OutputFeedback.observe",
+      "status": "equivalent",
+      "reason": "reported/reported_at/revision 由顺序赋值改为并行赋值，值均为已计算的局部变量；新鲜度、修订号和确认状态相同。",
+      "evidence": "feedback",
+      "now_instruction_match": false,
+      "source_sha256": "b8334318d105b684a8a36022881e12b1133fc9a4a0ea1086fe49d64158a4fade"
+    },
+    {
+      "id": 44,
+      "file": "srv/soundpad.py",
+      "symbol": "SoundPadInput",
+      "status": "container",
+      "reason": "类体自身构造指令相同；strength 与 receive 的等价展开向上传播。",
+      "evidence": "prior soundpad 4000-step oracle",
+      "now_instruction_match": false,
+      "source_sha256": "474ceffe0c566ed509cfcf192abb8253bf9d7c5339c167f6880c2ac4d6ee3559"
+    },
+    {
+      "id": 45,
+      "file": "srv/soundpad.py",
+      "symbol": "SoundPadInput.strength",
+      "status": "equivalent",
+      "reason": "fire 条件表达式改为分支返回，仍先 tick，再以 limit 限幅，禁用返回 0。",
+      "evidence": "prior soundpad 4000-step oracle",
+      "now_instruction_match": false,
+      "source_sha256": "474ceffe0c566ed509cfcf192abb8253bf9d7c5339c167f6880c2ac4d6ee3559"
+    },
+    {
+      "id": 46,
+      "file": "srv/soundpad.py",
+      "symbol": "SoundPadInput.receive",
+      "status": "equivalent",
+      "reason": "范围链比较拆为嵌套判断；有效域外返回 False，按钮/长按/查询边沿状态保持一致。残留裸 value 表达式无副作用。",
+      "evidence": "prior soundpad 4000-step oracle",
+      "now_instruction_match": false,
+      "source_sha256": "474ceffe0c566ed509cfcf192abb8253bf9d7c5339c167f6880c2ac4d6ee3559"
+    },
+    {
+      "id": 47,
+      "file": "srv/sps_depth.py",
+      "symbol": "SPSZone",
+      "status": "fixed_metadata",
+      "reason": "在 future annotations 下去掉多余引号，字段注解不再成为带引号的二次字符串。",
+      "evidence": "metadata; current bytecode exact match",
+      "now_instruction_match": true,
+      "source_sha256": "e26848b962c63a444714fee7b6febf7ddefa912eab14309d8b877a947b869249"
+    },
+    {
+      "id": 48,
+      "file": "srv/sps_depth.py",
+      "symbol": "AvatarSPSConfig",
+      "status": "fixed_metadata",
+      "reason": "恢复 str、Path 和 tuple 字段注解的原始字符串表示。",
+      "evidence": "metadata; avatar_file_and_library; current bytecode exact match",
+      "now_instruction_match": true,
+      "source_sha256": "e26848b962c63a444714fee7b6febf7ddefa912eab14309d8b877a947b869249"
+    },
+    {
+      "id": 49,
+      "file": "srv/sps_depth.py",
+      "symbol": "load_avatar_sps_config",
+      "status": "equivalent",
+      "reason": "自身序列相同，两个列表过滤生成器使用连续 if，结果与原版 and 短路相同。",
+      "evidence": "avatar_file_and_library",
+      "now_instruction_match": false,
+      "source_sha256": "e26848b962c63a444714fee7b6febf7ddefa912eab14309d8b877a947b869249"
+    },
+    {
+      "id": 50,
+      "file": "srv/sps_depth.py",
+      "symbol": "load_avatar_sps_config.<genexpr>",
+      "status": "equivalent",
+      "reason": "socket 类型和已发现深度区域的两项过滤相同。",
+      "evidence": "avatar_file_and_library",
+      "now_instruction_match": false,
+      "source_sha256": "e26848b962c63a444714fee7b6febf7ddefa912eab14309d8b877a947b869249"
+    },
+    {
+      "id": 51,
+      "file": "srv/sps_depth.py",
+      "symbol": "load_avatar_sps_config.<genexpr>#2",
+      "status": "equivalent",
+      "reason": "plug 类型和已发现深度区域的两项过滤相同。",
+      "evidence": "avatar_file_and_library",
+      "now_instruction_match": false,
+      "source_sha256": "e26848b962c63a444714fee7b6febf7ddefa912eab14309d8b877a947b869249"
+    },
+    {
+      "id": 52,
+      "file": "srv/sps_depth.py",
+      "symbol": "discover_depth_zones",
+      "status": "equivalent",
+      "reason": "advanced Plug 分支 break 的清栈路径不同，多余 POP_TOP 对应退出内层循环，不丢区域。",
+      "evidence": "prior depth_and_ogb 1648-scenario oracle",
+      "now_instruction_match": false,
+      "source_sha256": "e26848b962c63a444714fee7b6febf7ddefa912eab14309d8b877a947b869249"
+    },
+    {
+      "id": 53,
+      "file": "srv/sps_depth.py",
+      "symbol": "SPSDepthCalculator",
+      "status": "container",
+      "reason": "类体自身构造指令相同；仅 _socket_plug_length 的范围判断展开导致递归差异。",
+      "evidence": "prior depth_and_ogb",
+      "now_instruction_match": false,
+      "source_sha256": "e26848b962c63a444714fee7b6febf7ddefa912eab14309d8b877a947b869249"
+    },
+    {
+      "id": 54,
+      "file": "srv/sps_depth.py",
+      "symbol": "SPSDepthCalculator._socket_plug_length",
+      "status": "equivalent",
+      "reason": "0 < estimate <= 3 展开为两层 if，缓存返回、无效估计清除与长度结果相同。",
+      "evidence": "prior depth_and_ogb",
+      "now_instruction_match": false,
+      "source_sha256": "e26848b962c63a444714fee7b6febf7ddefa912eab14309d8b877a947b869249"
+    },
+    {
+      "id": 55,
+      "file": "srv/steamvr_autostart.py",
+      "symbol": "configure_steamvr_autostart",
+      "status": "equivalent",
+      "reason": "结果消息的条件表达式展开为两个 return；注册调用、异常包装和 pending_restart=False 不变。",
+      "evidence": "own-instruction diff; existing launcher tests; expanded Windows UI rollback smoke",
+      "now_instruction_match": false,
+      "source_sha256": "a265000fae5672df3eaab9771230bb0ca94cff92ae0c51a739d95590f7885d3e"
+    },
+    {
+      "id": 56,
+      "file": "srv/strength_response.py",
+      "symbol": "validate_response",
+      "status": "fixed_behavior",
+      "reason": "恢复范围检查先于 isfinite；极大整数不再在浮点转换时抛 OverflowError，而按原版拒绝为 ValueError。",
+      "evidence": "expressions; current bytecode exact match",
+      "now_instruction_match": true,
+      "source_sha256": "a7d0eba5213152a6b554c15e9751e0dfcf2699f21d5ad8cca64c844e2d93a413"
+    },
+    {
+      "id": 57,
+      "file": "srv/waveform_library.py",
+      "symbol": "WaveformLibrary",
+      "status": "container",
+      "reason": "类体自身构造指令相同；attach 的并行赋值导致递归差异。",
+      "evidence": "avatar_file_and_library; existing LibraryTests",
+      "now_instruction_match": false,
+      "source_sha256": "68fbbbac0d2abf53d70f45cebe0e7819c2b982766592c0055a0020a3037b057e"
+    },
+    {
+      "id": 58,
+      "file": "srv/waveform_library.py",
+      "symbol": "WaveformLibrary.attach",
+      "status": "equivalent",
+      "reason": "有效库数据下同时计算 frames/names 与分两次写入最终结果相同；库记录由 _validate 保证包含 name/frames。",
+      "evidence": "avatar_file_and_library; existing LibraryTests",
+      "now_instruction_match": false,
+      "source_sha256": "68fbbbac0d2abf53d70f45cebe0e7819c2b982766592c0055a0020a3037b057e"
+    },
+    {
+      "id": 59,
+      "file": "srv/windows_timing.py",
+      "symbol": "ProcessTimingPolicy",
+      "status": "container",
+      "reason": "类体自身构造指令相同；__enter__ 的 with 内返回位置导致递归差异。",
+      "evidence": "timing",
+      "now_instruction_match": false,
+      "source_sha256": "4e5635d004e7792d74a749c349ce3aa7a010541cefb50f2dc856ae383d466bfb"
+    },
+    {
+      "id": 60,
+      "file": "srv/windows_timing.py",
+      "symbol": "ProcessTimingPolicy.__enter__",
+      "status": "equivalent",
+      "reason": "with 内外返回 self 的清栈路径不同，嵌套用户计数、策略降级、begin/end 和恢复状态的 16 组结果一致。",
+      "evidence": "timing",
+      "now_instruction_match": false,
+      "source_sha256": "4e5635d004e7792d74a749c349ce3aa7a010541cefb50f2dc856ae383d466bfb"
+    },
+    {
+      "id": 61,
+      "file": "srv/world_game_bridge.py",
+      "symbol": "WorldGameBridge",
+      "status": "container",
+      "reason": "类体自身构造指令相同；ingest/execute/run 的重写子对象导致递归差异。",
+      "evidence": "existing BridgeTests; world_execution; world_reader",
+      "now_instruction_match": false,
+      "source_sha256": "9cf8cecb8b38ec5bd8dbc3e85f283651e4517ca0acc6fb2f80249baa83460e4b"
+    },
+    {
+      "id": 62,
+      "file": "srv/world_game_bridge.py",
+      "symbol": "WorldGameBridge.ingest",
+      "status": "equivalent",
+      "reason": "此前校验/控制流恢复后仍有表达式展开差异；作用域、钱包、序列、总时长与撤销契约由原版对照和现有专用测试覆盖。",
+      "evidence": "existing tests.test_recovered_world_bridge.BridgeTests",
+      "now_instruction_match": false,
+      "source_sha256": "9cf8cecb8b38ec5bd8dbc3e85f283651e4517ca0acc6fb2f80249baa83460e4b"
+    },
+    {
+      "id": 63,
+      "file": "srv/world_game_bridge.py",
+      "symbol": "WorldGameBridge.execute",
+      "status": "equivalent",
+      "reason": "此前 cooperative/non-cooperative 执行与 finally 清理重写；两种路径、撤销、零/半/全比例和输出记录的账本/状态结果逐项对照一致。",
+      "evidence": "world_execution",
+      "now_instruction_match": false,
+      "source_sha256": "9cf8cecb8b38ec5bd8dbc3e85f283651e4517ca0acc6fb2f80249baa83460e4b"
+    },
+    {
+      "id": 64,
+      "file": "srv/world_game_bridge.py",
+      "symbol": "WorldGameBridge.run",
+      "status": "equivalent",
+      "reason": "读错误后的直接循环回跳，改为越过 else 后回跳；不会处理旧 lines，禁用与读取失败仍取消、清租约和关读句柄。",
+      "evidence": "world_reader",
+      "now_instruction_match": false,
+      "source_sha256": "9cf8cecb8b38ec5bd8dbc3e85f283651e4517ca0acc6fb2f80249baa83460e4b"
+    }
+  ]
+}
