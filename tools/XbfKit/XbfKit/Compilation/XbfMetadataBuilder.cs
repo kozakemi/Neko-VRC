@@ -89,7 +89,7 @@ internal sealed class XbfMetadataBuilder
     /// <summary>Creates an XBF2 trusted or local reference for a XAML type name.</summary>
     internal Xbf2Reference TypeReference(XName name)
     {
-        if (name.NamespaceName == XamlNamespaces.Presentation && _schema.TryGetTypeId(name.LocalName, out ushort stableId) && _profile.SupportsStableType(stableId))
+        if ((name.NamespaceName == XamlNamespaces.Presentation || name.NamespaceName == XamlNamespaces.Xaml && name.LocalName is "Double" or "Boolean" or "Int32" or "String") && _schema.TryGetTypeId(name.LocalName, out ushort stableId) && _profile.SupportsStableType(stableId))
         {
             return new Xbf2Reference(stableId, IsTrusted: true);
         }

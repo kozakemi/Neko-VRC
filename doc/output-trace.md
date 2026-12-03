@@ -14,8 +14,8 @@
 | `config.initial` / `config.apply_requested` / `config.applied` / `config.apply_failed` | 区分界面修改、实际生效和保存失败回退 |
 | `output.envelope` | 触发来源、归一化强度、软件上限、波形和调制后的帧 |
 | `app.strength_decision` | 增量计算基准、设备反馈、未确认目标、有效上限、目标和增量 |
-| `app.tx` / `app.response` / `app.send_error` | 使用 reqId 串联发送尝试、App 回应、操作内容和耗时 |
-| `app.channel_feedback` / `app.slot_state` / `app.rx` | 实际反馈、超限标志、App 原始通道状态及事件摘要 |
+| `app.tx_attempt` / `app.tx_result` / `app.response` / `app.send_error` | 使用 reqId 串联发送尝试、App 回应、操作内容和耗时 |
+| `app.channel_feedback` / `app.rx` | 实际反馈、超限标志、App 原始通道状态及事件摘要 |
 | `app.v3.*` | 兼容旧版 App 的强度决策、反馈和发送内容 |
 | `ble.strength_request` | 请求强度、旧目标、反馈、序列等待时间、是否降强度或重试 |
 | `ble.tx` / `ble.rx` / `ble.feedback` / `ble.write_error` | 蓝牙线上的十六进制数据、反馈、上限及写入失败 |
@@ -40,3 +40,15 @@
 - `trace.health` 每约 5 秒和关闭时写入，Backend 的 `output_trace` 状态也会暴露日志路径及丢弃/写盘错误计数。
 
 诊断不改变强度计算、设备指令或保护行为。没有日志能够保证零开销；抽样和有界队列用于限制开销。
+
+
+## v2.0.3 恢复构建
+
+恢复版由 `neko_recovery_patch.py` 在后端入口安装补丁；源码启动入口同样安装补丁。
+V4 使用 `app.tx_attempt` 和 `app.tx_result` 区分尝试发送与发送函数返回，
+通过 `request_id` 对应帧内 `reqId`，`app.response.operation` 保留关联的请求内容。
+请求关联缓存最多保留 256 项；没有找到关联时字段为 null，不推断设备已经执行。
+`app.channel_feedback.channel_state` 保存上报通道字段，`observed` 标记本次是否包含该通道反馈。
+多输入混合通过 `output.envelope.sources` 记录；原生反馈监督与动态响应上限继续保留。
+
+Windows 构建中的 `xaml-build.log` 仅在显式隔离测试目录产生，用于定位恢复 XAML 的加载、绑定和布局失败；它与设备输出 JSONL 日志分开。

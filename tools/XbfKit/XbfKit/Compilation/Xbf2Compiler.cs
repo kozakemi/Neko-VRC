@@ -61,6 +61,26 @@ internal static class Xbf2Compiler
         }
 
         bool hasInitializationValue = TryGetInitializationValue(element, metadata, out string initializationValue);
+        Xbf2Constant? initialConstant = hasInitializationValue ? SharedStringConstant(initializationValue, metadata) : null;
+        bool typedInitialization = false;
+        if (hasInitializationValue && element.Name.NamespaceName == XamlNamespaces.Xaml && element.Name.LocalName == "Double")
+        {
+            initialConstant = new Xbf2Constant(Xbf2ConstantType.Float, float.Parse(initializationValue, CultureInfo.InvariantCulture));
+            typedInitialization = true;
+        }
+        else if (hasInitializationValue && element.Name.LocalName == "Thickness")
+        {
+            float[] sides = initializationValue.Split(',').Select(value => float.Parse(value.Trim(), CultureInfo.InvariantCulture)).ToArray();
+            XbfThickness thickness = sides.Length switch
+            {
+                1 => new(sides[0], sides[0], sides[0], sides[0]),
+                2 => new(sides[0], sides[1], sides[0], sides[1]),
+                4 => new(sides[0], sides[1], sides[2], sides[3]),
+                _ => throw new InvalidDataException("Invalid Thickness literal"),
+            };
+            initialConstant = new Xbf2Constant(Xbf2ConstantType.Thickness, thickness);
+            typedInitialization = true;
+        }
         XAttribute[] declarations = [.. element.Attributes().Where(value => value.IsNamespaceDeclaration)];
 
         if (isRoot || declarations.Length > 0)
@@ -85,11 +105,11 @@ internal static class Xbf2Compiler
                 writer.Add(Xbf2Opcode.CheckPeerType, peerClass, text: peerClass.Value);
             }
 
-            WriteCreateTypeInstruction(writer, hasInitializationValue ? Xbf2Opcode.CreateTypeWithTypeConvertedConstantBeginInit : Xbf2Opcode.CreateTypeBeginInit, metadata.TypeReference(BaseName(element.Name)), hasInitializationValue ? SharedStringConstant(initializationValue, metadata) : null, element);
+            WriteCreateTypeInstruction(writer, hasInitializationValue ? (typedInitialization ? Xbf2Opcode.CreateTypeWithConstantBeginInit : Xbf2Opcode.CreateTypeWithTypeConvertedConstantBeginInit) : Xbf2Opcode.CreateTypeBeginInit, metadata.TypeReference(BaseName(element.Name)), initialConstant, element);
         }
         else
         {
-            WriteCreateTypeInstruction(writer, hasInitializationValue ? Xbf2Opcode.PushScopeCreateTypeWithTypeConvertedConstantBeginInit : Xbf2Opcode.PushScopeCreateTypeBeginInit, metadata.TypeReference(BaseName(element.Name)), hasInitializationValue ? SharedStringConstant(initializationValue, metadata) : null, element);
+            WriteCreateTypeInstruction(writer, hasInitializationValue ? (typedInitialization ? Xbf2Opcode.PushScopeCreateTypeWithConstantBeginInit : Xbf2Opcode.PushScopeCreateTypeWithTypeConvertedConstantBeginInit) : Xbf2Opcode.PushScopeCreateTypeBeginInit, metadata.TypeReference(BaseName(element.Name)), initialConstant, element);
         }
 
         if (element.Attribute(XName.Get("ConnectionId", XamlNamespaces.Xaml)) is XAttribute connection)
