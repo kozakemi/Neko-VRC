@@ -65,6 +65,13 @@ internal static class Xbf2Compiler
                 writer.Add(Xbf2Opcode.PushScope, element);
             }
 
+            // Validate the supplied managed peer before creating/initializing the root.
+            // This matches WinUI's production object-writer instruction ordering.
+            if (isRoot && element.Attribute(XName.Get("Class", XamlNamespaces.Xaml)) is XAttribute peerClass)
+            {
+                writer.Add(Xbf2Opcode.CheckPeerType, peerClass, text: peerClass.Value);
+            }
+
             WriteCreateTypeInstruction(writer, hasInitializationValue ? Xbf2Opcode.CreateTypeWithTypeConvertedConstantBeginInit : Xbf2Opcode.CreateTypeBeginInit, metadata.TypeReference(BaseName(element.Name)), hasInitializationValue ? SharedStringConstant(initializationValue, metadata) : null, element);
         }
         else
@@ -72,8 +79,18 @@ internal static class Xbf2Compiler
             WriteCreateTypeInstruction(writer, hasInitializationValue ? Xbf2Opcode.PushScopeCreateTypeWithTypeConvertedConstantBeginInit : Xbf2Opcode.PushScopeCreateTypeBeginInit, metadata.TypeReference(BaseName(element.Name)), hasInitializationValue ? SharedStringConstant(initializationValue, metadata) : null, element);
         }
 
+        if (element.Attribute(XName.Get("ConnectionId", XamlNamespaces.Xaml)) is XAttribute connection)
+        {
+            WriteAttribute(element, connection, metadata, writer);
+        }
+
         foreach (XAttribute attribute in element.Attributes().Where(value => !value.IsNamespaceDeclaration))
         {
+            if (IsXamlDirective(attribute, "ConnectionId") || isRoot && IsXamlDirective(attribute, "Class"))
+            {
+                continue;
+            }
+
             if (skipLoadDirective && (IsXamlDirective(attribute, "Load") || IsXamlDirective(attribute, "DeferLoadStrategy")))
             {
                 continue;

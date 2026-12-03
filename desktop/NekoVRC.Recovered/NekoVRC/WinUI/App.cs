@@ -103,6 +103,7 @@ public class App : Application, IXamlMetadataProvider
 
 	protected override void OnLaunched(LaunchActivatedEventArgs args)
 	{
+		RecoveredBuildDiagnostics.Record("OnLaunched entered");
 		string name = "Local\\" + InstanceKey;
 		_mutex = new Mutex(initiallyOwned: true, name, out var createdNew);
 		if (!createdNew)
@@ -110,6 +111,7 @@ public class App : Application, IXamlMetadataProvider
 			Exit();
 			return;
 		}
+		RecoveredBuildDiagnostics.Record("Creating MainWindow");
 		CurrentWindow = new MainWindow();
 		CurrentWindow.Closed += (object _, WindowEventArgs _) =>
 		{

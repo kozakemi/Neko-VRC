@@ -995,9 +995,8 @@ def main():
     executable = APP_DIR / 'Neko-VRC.exe'
     if '--wpf-ui' in sys.argv:
         executable = APP_DIR / 'desktop' / 'NekoVRC.Desktop' / 'bin' / 'Debug' / 'net10.0-windows' / 'Neko-VRC.exe'
-    if not executable.exists():
-        if '--wpf-ui' not in sys.argv:
-            executable = APP_DIR / 'desktop' / 'NekoVRC.WinUI' / 'bin' / 'x64' / 'Debug' / 'net10.0-windows10.0.19041.0' / 'win-x64' / 'Neko-VRC.exe'
+    if not executable.exists() and '--wpf-ui' not in sys.argv:
+        executable = APP_DIR / 'products' / 'v2.0.3' / 'Neko-VRC-WinUI-win-x64' / 'Neko-VRC.exe'
     if not executable.exists():
         frontend = 'WPF' if '--wpf-ui' in sys.argv else 'WinUI 3'
         raise RuntimeError(f'请先构建 {frontend} 前端，或使用完整的 Neko-VRC 发布包。')

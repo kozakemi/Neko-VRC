@@ -77,7 +77,11 @@ internal sealed class XbfMetadataBuilder
 
         id = checked((uint)Metadata.Types.Count);
         EnsureReferenceFits(id, "type");
-        Metadata.Types.Add(new XbfTypeEntry(XbfTypeFlags.IsUnknown, XmlNamespace(name.NamespaceName), String(name.LocalName)));
+        // WinUI persists unresolved framework types through the legacy presentation alias.
+        // The release XBF uses this alias for MicaBackdrop, TitleBar and other SDK types.
+        string namespaceUri = _profile.Dialect == XbfDialect.MUX && name.NamespaceName == XamlNamespaces.Presentation
+            ? XamlNamespaces.LegacyPresentation : name.NamespaceName;
+        Metadata.Types.Add(new XbfTypeEntry(XbfTypeFlags.IsUnknown, XmlNamespace(namespaceUri), String(name.LocalName)));
         _typeIds[name] = id;
         return id;
     }

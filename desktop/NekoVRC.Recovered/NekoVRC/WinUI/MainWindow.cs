@@ -301,6 +301,7 @@ public sealed class MainWindow : Window, IComponentConnector
 
 	public MainWindow()
 	{
+		RecoveredBuildDiagnostics.Record("MainWindow constructor entered");
 		InitializeComponent();
 		HeaderBreadcrumb.ItemsSource = new string[1] { "基本设置" };
 		ViewModel = new MainViewModel(_client);

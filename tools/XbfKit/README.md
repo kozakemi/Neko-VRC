@@ -57,3 +57,6 @@ The supported format and dialect combinations are:
 `WUX` refers to `Windows.UI.Xaml`; `MUX` refers to `Microsoft.UI.Xaml`.
 The dialect must be supplied when decompiling because XBF2 does not retain
 enough information to distinguish those trusted framework schemas.
+
+
+Recovery-build changes: preserve WinUI production ordering for peer validation and connection IDs, and use the persisted legacy presentation alias for unresolved WinUI framework types.

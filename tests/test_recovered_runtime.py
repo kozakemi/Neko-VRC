@@ -103,3 +103,16 @@ class ValidationTests(unittest.TestCase):
             for channel in ('channel_a', 'channel_b'):
                 self.assertEqual(settings['dglab3'][kind][channel]['depth'],
                                  DEFAULT_SETTINGS['dglab3'][kind][channel]['depth'])
+
+    def test_source_launcher_selects_recovered_product(self):
+        from pathlib import Path
+        import shocking_vrchat as core
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            recovered = root / 'products/v2.0.3/Neko-VRC-WinUI-win-x64/Neko-VRC.exe'
+            recovered.parent.mkdir(parents=True)
+            recovered.touch()
+            with patch.object(core, 'APP_DIR', root), patch('sys.argv', ['neko_vrc.py']), \
+                    patch('subprocess.CREATE_NO_WINDOW', 0, create=True), patch('subprocess.Popen') as launch:
+                core.main()
+            self.assertEqual(launch.call_args.args[0], [str(recovered)])
