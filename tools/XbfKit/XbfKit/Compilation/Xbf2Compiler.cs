@@ -285,7 +285,9 @@ internal static class Xbf2Compiler
                 return;
             }
 
-            WriteObjectWithAttachment(childElements[0], metadata, writer, () => writer.Add(Xbf2Opcode.SetValue, propertyElement, propertyReference: property));
+            Xbf2Opcode assignment = metadata.IsMarkupExtensionType(BaseName(childElements[0].Name))
+                ? Xbf2Opcode.SetValueFromMarkupExtension : Xbf2Opcode.SetValue;
+            WriteObjectWithAttachment(childElements[0], metadata, writer, () => writer.Add(assignment, propertyElement, propertyReference: property));
             EndCondition(conditional, propertyElement, writer);
             return;
         }

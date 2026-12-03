@@ -485,6 +485,7 @@ public sealed class MainWindow : Window, IComponentConnector
 		{
 			return;
 		}
+		RecoveredBuildDiagnostics.Record("RootLoaded entered");
 		_loaded = true;
 		Root.XamlRoot.Changed += (XamlRoot _, XamlRootChangedEventArgs _) =>
 		{
@@ -499,12 +500,15 @@ public sealed class MainWindow : Window, IComponentConnector
 			{
 				Directory.CreateDirectory(App.TestDirectory);
 			}
+			RecoveredBuildDiagnostics.Record("Opening backend");
 			await _client.OpenAsync((App.TestDirectory == null) ? null : System.IO.Path.Combine(App.TestDirectory, "config"), App.TestDirectory != null);
 			if (_exiting)
 			{
 				return;
 			}
+			RecoveredBuildDiagnostics.Record("Initializing view model");
 			await ViewModel.InitializeAsync();
+			RecoveredBuildDiagnostics.Record("View model initialized");
 			if (!_exiting)
 			{
 				Navigation.SelectedItem = Navigation.MenuItems[0];
@@ -528,6 +532,7 @@ public sealed class MainWindow : Window, IComponentConnector
 
 	public async void ReportFailure(Exception exc)
 	{
+		RecoveredBuildDiagnostics.Record($"Runtime failure 0x{exc.HResult:X8}: {exc} {Environment.StackTrace}");
 		if (!_exiting)
 		{
 			ErrorBar.Message = exc.Message;

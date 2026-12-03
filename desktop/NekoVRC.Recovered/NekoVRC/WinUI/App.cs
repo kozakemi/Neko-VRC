@@ -81,6 +81,7 @@ public class App : Application, IXamlMetadataProvider
 
 	public App()
 	{
+		DebugSettings.BindingFailed += (_, e) => RecoveredBuildDiagnostics.Record("Binding: " + e.Message);
 		DebugSettings.XamlResourceReferenceFailed += (_, e) => RecoveredBuildDiagnostics.Record("Resource: " + e.Message);
 		InitializeComponent();
 		UnhandledException += (object _, Microsoft.UI.Xaml.UnhandledExceptionEventArgs e) =>

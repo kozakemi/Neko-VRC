@@ -221,6 +221,14 @@ internal sealed class XbfMetadataBuilder
     }
 
     /// <summary>Determines whether a XAML type is treated as a collection.</summary>
+    internal bool IsMarkupExtensionType(XName name)
+    {
+        return name.NamespaceName == XamlNamespaces.Presentation
+            && _schema.TryGetTypeId(name.LocalName, out ushort id)
+            && _schema.GetType(id) is XbfTrustedType info
+            && info.Flags.HasFlag(XbfTrustedTypeFlags.IsMarkupExtension);
+    }
+
     internal bool IsCollectionType(XName name)
     {
         if (name.LocalName.EndsWith("Collection", StringComparison.Ordinal))
