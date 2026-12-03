@@ -640,7 +640,7 @@ public sealed class WaveformsPage : Page, IComponentConnector
 		{
 			_contentLoaded = true;
 			Uri resourceLocator = new Uri("ms-appx:///Views/WaveformsPage.xaml");
-			Application.LoadComponent(this, resourceLocator, ComponentResourceLocation.Application);
+			RecoveredBuildDiagnostics.Load(this, resourceLocator, ComponentResourceLocation.Application);
 		}
 	}
 
@@ -648,6 +648,7 @@ public sealed class WaveformsPage : Page, IComponentConnector
 	[DebuggerNonUserCode]
 	public void Connect(int connectionId, object target)
 	{
+        RecoveredBuildDiagnostics.Record($"Connect {GetType().FullName} {connectionId} {target?.GetType().FullName}");
 		switch (connectionId)
 		{
 		case 2:

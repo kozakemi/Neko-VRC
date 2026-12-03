@@ -5,6 +5,9 @@ import traceback
 
 from loguru import logger
 
+from neko_recovery_patch import install
+install()
+
 from shocking_vrchat import main
 
 

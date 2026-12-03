@@ -81,6 +81,7 @@ public class App : Application, IXamlMetadataProvider
 
 	public App()
 	{
+		DebugSettings.XamlResourceReferenceFailed += (_, e) => RecoveredBuildDiagnostics.Record("Resource: " + e.Message);
 		InitializeComponent();
 		UnhandledException += (object _, Microsoft.UI.Xaml.UnhandledExceptionEventArgs e) =>
 		{
@@ -93,7 +94,7 @@ public class App : Application, IXamlMetadataProvider
 			{
 				string? obj = TestDirectory ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Neko-VRC");
 				Directory.CreateDirectory(obj);
-				File.WriteAllText(Path.Combine(obj, "winui-startup-error.txt"), e.Exception.ToString());
+				File.WriteAllText(Path.Combine(obj, "winui-startup-error.txt"), e.Message + Environment.NewLine + $"0x{e.Exception.HResult:X8}" + Environment.NewLine + e.Exception.ToString());
 				Environment.ExitCode = 1;
 				Exit();
 			}
@@ -127,7 +128,7 @@ public class App : Application, IXamlMetadataProvider
 		{
 			_contentLoaded = true;
 			Uri resourceLocator = new Uri("ms-appx:///App.xaml");
-			Application.LoadComponent(this, resourceLocator);
+			RecoveredBuildDiagnostics.Load(this, resourceLocator);
 		}
 	}
 

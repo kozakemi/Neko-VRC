@@ -1007,6 +1007,9 @@ def main():
         environment['DOTNET_ROOT'] = str(local_sdk)
     subprocess.Popen([str(executable)], cwd=str(APP_DIR), env=environment, creationflags=subprocess.CREATE_NO_WINDOW)
 if __name__ == '__main__':
+    sys.modules['shocking_vrchat'] = sys.modules[__name__]
+    from neko_recovery_patch import install
+    install()
     try:
         main()
     except Exception:

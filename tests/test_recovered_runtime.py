@@ -95,3 +95,11 @@ class ValidationTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     registration(directory)
                 self.assertEqual(path.read_text(), value)
+
+    def test_legacy_missing_frequency_uses_device_default(self):
+        from srv.config_manager import migrate_sps_schema, DEFAULT_SETTINGS
+        settings, basic = migrate_sps_schema({}, {})
+        for kind in ('coyote', 'opossum'):
+            for channel in ('channel_a', 'channel_b'):
+                self.assertEqual(settings['dglab3'][kind][channel]['depth'],
+                                 DEFAULT_SETTINGS['dglab3'][kind][channel]['depth'])

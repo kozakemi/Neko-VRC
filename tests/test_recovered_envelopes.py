@@ -25,13 +25,28 @@ def output_trace_digest():
                                 source_limit=rng.choice((None,30,100)), deadline=now + rng.choice((-.1,.1,1))))
         plan = mix_sources(record, sources, rng.choice((20,50,100)), 200, now, rng.choice((0,5,10)))
         trace.append(plan)
+    from srv.channel_modulation import IntensityAdditions, DepthSpeed, validate_modulation
+    from srv.strength_response import MotionTracker
+    import math
+    additions = IntensityAdditions(random.Random(203))
+    modulation = validate_modulation({'random':{'enabled':True,'interval':[1,2],'duration':[1,2]},
+                                      'increment':{'enabled':True,'interval':[1,2],'restore':1}})
+    motion, speed = MotionTracker(), DepthSpeed()
+    response = validate_response({})
+    for step in range(600):
+        now = step * .05
+        depth = .5 + .4 * math.sin(now * 12)
+        motion.observe('zone', depth, now, response)
+        speed.sample('zone', depth, now)
+        additions.output_active = step % 80 < 50
+        trace.append([additions.advance(now, modulation), speed.level('zone', now), motion.state(now, response)])
     # Normalize floats across platforms without losing meaningful output differences.
     def normalize(value):
         if isinstance(value, float):
             return round(value, 8)
         if isinstance(value, dict):
             return {key:normalize(item) for key,item in value.items()}
-        if isinstance(value, list):
+        if isinstance(value, (list, tuple)):
             return [normalize(item) for item in value]
         return value
     payload = json.dumps(normalize(trace), sort_keys=True, separators=(',', ':')).encode()
@@ -39,5 +54,5 @@ def output_trace_digest():
 
 
 class OriginalOutputOracleTests(unittest.TestCase):
-    def test_300_output_plans_match_original_release(self):
-        self.assertEqual(output_trace_digest(), 'a02d542ac1c8bbcafef2109ed985e9e6e0a9bed624821b6fb9978957b3892e6c')
+    def test_output_plans_and_motion_match_original_release(self):
+        self.assertEqual(output_trace_digest(), 'e4888ac33f63f77d91335344646b3a11d5337a84e799c36923cc609e7751c8b2')

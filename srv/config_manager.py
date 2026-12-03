@@ -152,9 +152,8 @@ def migrate_sps_schema(settings, basic_settings):
                 if isinstance(shock, dict):
                     waveform = shock.get('waveform')
             default_depth = DEFAULT_SETTINGS['dglab3'][device_kind][channel_name]['depth']
-            if isinstance(frequency, int):
-                if not 0 <= frequency <= 255:
-                    frequency = default_depth['freq_ms']
+            if not isinstance(frequency, int) or not 0 <= frequency <= 255:
+                frequency = default_depth['freq_ms']
             if waveform not in WAVEFORM_NAMES_BY_DEVICE[device_kind] and waveform not in settings.get('_waveform_frames', {}).get(device_kind, {}):
                 waveform = default_depth['waveform']
             migrated_runtime[device_kind][channel_name] = {'depth': {'freq_ms': frequency, 'waveform': waveform}}

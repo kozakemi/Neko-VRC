@@ -1,5 +1,7 @@
 ﻿# Neko-VRC
 
+> This branch is a functional source reconstruction of the upstream v2.0.3 release, with intensity-limit fixes and diagnostic logging. It is not a byte-identical recovery of the author’s original source. See [recovered build instructions and verification limits](doc/recovered-build.md).
+
 | General | Coyote A/B | Opossum A/B | Runtime Debug | Copyright |
 |---|---|---|---|---|
 | ![General](assets/screenshots/general.png) | ![Coyote A/B](assets/screenshots/coyote.png) | ![Opossum A/B](assets/screenshots/opossum.png) | ![Runtime Debug](assets/screenshots/debug.png) | ![Copyright](assets/screenshots/about.png) |
@@ -93,12 +95,12 @@ Official protocols: [Coyote V2](https://github.com/dungeonlab-open/dglab-bluetoo
 Build on Windows with .NET 10 SDK, Windows SDK 10.0.26100.0 and Python dependencies from `requirements-build.txt`:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File build-winui.ps1
+powershell -ExecutionPolicy Bypass -File build-recovered.ps1
 ```
 
 Recommended: run `Neko-VRC-Setup-v2.0.3-win-x64.exe`. It installs per-user under `%LOCALAPPDATA%\Programs\Neko-VRC` without administrator access, with a Start menu entry and an optional desktop shortcut. Alternatively distribute the complete portable x64 directory `products/v2.0.3/Neko-VRC-WinUI-win-x64/`, or its `products/v2.0.3/Neko-VRC-WinUI-v2.0.3-win-x64.zip` archive. Final products are versioned under `products/`; backend intermediates remain under `build/`. Copying only the frontend EXE is not supported.
 
-The default `build-winui.ps1` command produces both the portable ZIP and installer, requiring [Inno Setup 6.7.3+](https://jrsoftware.org/isdl.php). Add `-SkipInstaller` for portable output only or `-ISCC` for an explicit compiler path. `build-installer.ps1 -SkipAppBuild` can reuse a current payload. Output includes the setup EXE and `SHA256SUMS.txt`. An existing installation is preserved: install/upgrade/uninstall validation is skipped while the build still completes. Setup never forcibly closes devices or applications. Configurations and waveform libraries in `%APPDATA%\Neko-VRC`, and runtime logs, are preserved on upgrade/uninstall. Uninstall automatically disables its owned launch record and removes its external-driver registration. Binaries are not code-signed; Windows may show an unknown-publisher warning.
+`build-recovered.ps1` produces the recovered portable ZIP. Run `build-recovered-installer.ps1 -SkipAppBuild -ISCC path/to/ISCC.exe` separately to create the installer and checksums, using [Inno Setup 6.7.3+](https://jrsoftware.org/isdl.php). The build scripts run application and installation checks before packaging. See [recovered build instructions](doc/recovered-build.md) for requirements and verification limits.
 
 For source runs, build `desktop/NekoVRC.WinUI/NekoVRC.WinUI.csproj` with `-p:Platform=x64`, then launch `neko_vrc.py`. Native NavigationView, TitleBar and Toolkit settings cards follow the composition of [WSL Settings](https://github.com/microsoft/WSL/tree/master/src/windows/wslsettings) and [WinUI Gallery](https://github.com/microsoft/WinUI-Gallery). Navigation and content share a background, caption buttons are OS-rendered, and custom parameters are collapsed by default. See [third-party notices](THIRD-PARTY-NOTICES.txt).
 
@@ -245,7 +247,7 @@ The web service prefers the configured port (default `8800`). If it is occupied 
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements-build.txt
 python -m unittest discover -v
-powershell -ExecutionPolicy Bypass -File build-winui.ps1
+powershell -ExecutionPolicy Bypass -File build-recovered.ps1
 ```
 
 The script builds a self-contained WinUI 3 frontend and a console-free Python backend, producing `products\v2.0.3\Neko-VRC-WinUI-v2.0.3-win-x64.zip`. Isolated integration checks cover pages, bindings and both exit routes. Extract the whole directory and run `Neko-VRC.exe`, keeping its `backend` subdirectory. Configuration is stored under `%APPDATA%\Neko-VRC\`, not in the release directory. WPF fallback builds also use `products\v2.0.3\`, with `WPF` in the artifact names.

@@ -1,7 +1,6 @@
-"""Reviewed source patches for the exact upstream v2.0.3 bytecode baseline.
+"""Intensity-limit fixes and bounded output tracing for the recovered v2.0.3 source.
 
-The other upstream modules are preserved as bytecode, not replaced with the
-older public source tree. install() is idempotent and does not start services.
+install() is idempotent and does not start device services.
 """
 
 import functools

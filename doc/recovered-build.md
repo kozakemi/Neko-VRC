@@ -23,4 +23,6 @@ python -m venv .venv
 
 ## 验证边界
 
-`recovery-evidence/*outcomes.json` 保存同一批旧测试在原版字节码与恢复源码上的结果，用于区分旧测试预期差异与新增回归。旧版整套测试并非全部适用于 v2.0.3，不能将其失败静默视为通过。恢复专用测试覆盖强度下调、有效上限、过期输出、协议反馈关联、诊断日志与后台任务持续运行。Windows 工作流和实机验证结果应分别记录，模拟测试不能证明设备实机行为。
+`recovery-evidence/*outcomes.json` 保存同一批旧测试在原版字节码与恢复源码上的结果，用于区分旧测试预期差异与新增回归。旧版整套测试并非全部适用于 v2.0.3，不能将其失败静默视为通过。恢复专用测试覆盖强度下调、有效上限、过期输出、协议反馈关联、诊断日志与后台任务持续运行。另以原版字节码生成的确定性摘要核对 300 次输出规划和 600 次运动/增量调节采样；摘要不依赖原版二进制即可在 CI 验证。Windows 工作流和实机验证结果应分别记录，模拟测试不能证明设备实机行为。
+
+资源索引构建按 [Microsoft PRI indexer 文档](https://learn.microsoft.com/en-us/windows/uwp/app-resources/makepri-exe-format-specific-indexers#pri) 合并所选 NuGet 依赖的 PRI，避免将相同依赖的嵌入资源与松散文件重复收录。

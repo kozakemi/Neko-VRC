@@ -30,7 +30,7 @@ public sealed class OnboardingGuide : UserControl, IComponentConnector
 		{
 			_contentLoaded = true;
 			Uri resourceLocator = new Uri("ms-appx:///Controls/OnboardingGuide.xaml");
-			Application.LoadComponent(this, resourceLocator, ComponentResourceLocation.Application);
+			RecoveredBuildDiagnostics.Load(this, resourceLocator, ComponentResourceLocation.Application);
 		}
 	}
 
@@ -38,6 +38,7 @@ public sealed class OnboardingGuide : UserControl, IComponentConnector
 	[DebuggerNonUserCode]
 	public void Connect(int connectionId, object target)
 	{
+        RecoveredBuildDiagnostics.Record($"Connect {GetType().FullName} {connectionId} {target?.GetType().FullName}");
 		_contentLoaded = true;
 	}
 

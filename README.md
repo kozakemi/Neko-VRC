@@ -1,4 +1,6 @@
 ﻿# Neko-VRC
+
+> 本分支是从上游 v2.0.3 发布程序恢复的功能等价版本，含强度超限修复与诊断日志；不是作者原始源码的逐字节还原。源码构建与验证边界见 [恢复构建说明](doc/recovered-build.md)。
 [基本设置](assets/screenshots/general.png) · [郊狼设置](assets/screenshots/coyote.png) · [负鼠设置](assets/screenshots/opossum.png) · [运行调试](assets/screenshots/debug.png) · [版权信息](assets/screenshots/about.png)
 
 [English version](README_en.md)
@@ -100,12 +102,12 @@ App 模式下，郊狼与负鼠可经同一条 DG-LAB 4 APP Socket V4 连接控�
 在 Windows 上准备 .NET 10 SDK、Windows SDK（10.0.26100.0）与 Python 环境，安装 `requirements-build.txt` 后运行：
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File build-winui.ps1
+powershell -ExecutionPolicy Bypass -File build-recovered.ps1
 ```
 
 默认命令同时生成免安装目录、ZIP 与安装包：`products/v2.0.3/Neko-VRC-WinUI-win-x64/`、`Neko-VRC-WinUI-v2.0.3-win-x64.zip`、`Neko-VRC-Setup-v2.0.3-win-x64.exe` 和 `SHA256SUMS.txt`。添加 `-SkipInstaller` 可只生成免安装版，`-ISCC` 可指定 Inno Setup 编译器。成品按版本保存在 `products/`，后台编译中间文件保存在 `build/`；原 `dist/` 保留历史产物。免安装包必须完整分发，不能只复制前端 exe。
 
-安装版需准备 [Inno Setup 6.7.3+](https://jrsoftware.org/isdl.php)，运行 `powershell -ExecutionPolicy Bypass -File build-installer.ps1`；可用 `-ISCC` 指定编译器，已构建当前版本时可用 `-SkipAppBuild`。启动驱动构建还需要 Visual Studio C++ Build Tools（x64 工具及 Windows SDK）。默认验证安装、文件完整性、覆盖升级、安装后界面及卸载；发现已有安装时不会覆盖测试。正在运行时必须先手动退出，不自动中断设备。安装、升级和卸载保留 `%APPDATA%\Neko-VRC` 配置、波形库及日志。安装包未做代码签名，Windows 可能显示未知发布者提示。
+安装版需准备 [Inno Setup 6.7.3+](https://jrsoftware.org/isdl.php)，运行 `powershell -ExecutionPolicy Bypass -File build-recovered-installer.ps1`；可用 `-ISCC` 指定编译器，已构建当前版本时可用 `-SkipAppBuild`。启动驱动构建还需要 Visual Studio C++ Build Tools（x64 工具及 Windows SDK）。默认验证安装、文件完整性、覆盖升级、安装后界面及卸载；发现已有安装时不会覆盖测试。正在运行时必须先手动退出，不自动中断设备。安装、升级和卸载保留 `%APPDATA%\Neko-VRC` 配置、波形库及日志。安装包未做代码签名，Windows 可能显示未知发布者提示。
 
 静默安装默认不改 SteamVR。需要时传入 `/STEAMVRDIR="D:\Steam\steamapps\common\SteamVR" /STEAMVRENABLED=1`，安装启动支持并开启跟随启动；`/STEAMVRENABLED=0` 仅安装支持。`/NOSTEAMVR=1` 跳过启动支持。
 
@@ -279,7 +281,7 @@ api:
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements-build.txt
 python -m unittest discover -v
-powershell -ExecutionPolicy Bypass -File build-winui.ps1
+powershell -ExecutionPolicy Bypass -File build-recovered.ps1
 ```
 
 脚本构建自带运行时的 WinUI 3 前端及无控制台 Python 后台，生成 `products\v2.0.3\Neko-VRC-WinUI-v2.0.3-win-x64.zip`，并使用隔离配置验证页面绑定及两种关闭路径。解压后运行完整目录中的 `Neko-VRC.exe`，保留 `backend` 子目录。配置保存在 `%APPDATA%\Neko-VRC\`，不写入发布目录。WPF 回退构建同样输出到 `products\v2.0.3\`，文件名包含 `WPF`。

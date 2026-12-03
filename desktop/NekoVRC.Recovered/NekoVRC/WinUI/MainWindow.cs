@@ -3925,7 +3925,7 @@ public sealed class MainWindow : Window, IComponentConnector
 		{
 			_contentLoaded = true;
 			Uri resourceLocator = new Uri("ms-appx:///MainWindow.xaml");
-			Microsoft.UI.Xaml.Application.LoadComponent(this, resourceLocator, ComponentResourceLocation.Application);
+			RecoveredBuildDiagnostics.Load(this, resourceLocator, ComponentResourceLocation.Application);
 		}
 	}
 
@@ -3933,6 +3933,7 @@ public sealed class MainWindow : Window, IComponentConnector
 	[DebuggerNonUserCode]
 	public void Connect(int connectionId, object target)
 	{
+        RecoveredBuildDiagnostics.Record($"Connect {GetType().FullName} {connectionId} {target?.GetType().FullName}");
 		switch (connectionId)
 		{
 		case 2:
