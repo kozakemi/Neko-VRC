@@ -244,7 +244,10 @@ internal static class Xbf2Compiler
         string text = string.Concat(propertyElement.Nodes().OfType<XText>().Select(value => value.Value));
         XbfTrustedTypeFlags propertyTypeFlags = metadata.PropertyTypeFlags(BaseName(declaringType), propertyName);
         bool dictionaryProperty = propertyTypeFlags.HasFlag(XbfTrustedTypeFlags.IsDictionary) || propertyName is "Resources" or "ThemeDictionaries";
-        bool collectionProperty = dictionaryProperty || propertyTypeFlags.HasFlag(XbfTrustedTypeFlags.IsCollection);
+        bool assignsResourceDictionary = propertyName == "Resources" && childElements.Length == 1
+            && childElements[0].Name.LocalName == "ResourceDictionary"
+            && childElements[0].Attribute(XName.Get("Key", XamlNamespaces.Xaml)) is null;
+        bool collectionProperty = !assignsResourceDictionary && (dictionaryProperty || propertyTypeFlags.HasFlag(XbfTrustedTypeFlags.IsCollection));
 
         if (propertyName == "VisualStateGroups" && declaringType.LocalName == "VisualStateManager")
         {
@@ -340,8 +343,10 @@ internal static class Xbf2Compiler
             return;
         }
 
-        if (propertyName == "Content")
+        if (propertyName == "Content" || propertyName == "Resources" && value.Name.LocalName == "ResourceDictionary"
+            && value.Attribute(XName.Get("Key", XamlNamespaces.Xaml)) is null)
         {
+            // An explicitly supplied dictionary replaces Resources; it isn't a keyed item.
             WriteObjectWithAttachment(value, metadata, writer, () => writer.Add(Xbf2Opcode.SetValue, value, propertyReference: property));
         }
         else
