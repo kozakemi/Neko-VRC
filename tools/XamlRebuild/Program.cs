@@ -1,4 +1,5 @@
 using System.Xml.Linq;
+using System.Text.RegularExpressions;
 using XbfKit;
 using XbfKit.IO;
 
@@ -6,6 +7,28 @@ if (args.Length != 2) throw new ArgumentException("Usage: XamlRebuild source-dir
 var source = Path.GetFullPath(args[0]);
 var output = Path.GetFullPath(args[1]);
 XNamespace x = "http://schemas.microsoft.com/winfx/2006/xaml";
+// The recovered metadata provider records the exact CLR base of every external control.
+// Resolve inherited native dependency properties to trusted IDs, as the release compiler did.
+var providerPath = Path.Combine(Path.GetDirectoryName(source)!, "NekoVRC/WinUI/NekoVRC_WinUI_XamlTypeInfo/XamlTypeInfoProvider.cs");
+string provider = File.ReadAllText(providerPath);
+var typeNames = Regex.Matches(provider, "_typeNameTable\\[(\\d+)\\] = \"([^\"]+)\";")
+    .ToDictionary(match => int.Parse(match.Groups[1].Value), match => match.Groups[2].Value);
+static string XmlType(string name)
+{
+    int separator = name.LastIndexOf('.');
+    if (separator < 0) return XName.Get(name, "http://schemas.microsoft.com/winfx/2006/xaml/presentation").ToString();
+    string ns = name.StartsWith("Microsoft.UI.Xaml.", StringComparison.Ordinal)
+        ? "http://schemas.microsoft.com/winfx/2006/xaml/presentation" : "using:" + name[..separator];
+    return XName.Get(name[(separator + 1)..], ns).ToString();
+}
+var bases = new Dictionary<string, string>();
+foreach (Match match in Regex.Matches(provider, "case (\\d+):\\s*\\{\\s*XamlUserType \\w+ = new XamlUserType\\(this, fullName, type, GetXamlTypeByName\\(\"([^\"]+)\"\\)\\)"))
+{
+    if (typeNames.TryGetValue(int.Parse(match.Groups[1].Value), out string? typeName))
+        bases[XmlType(typeName)] = XmlType(match.Groups[2].Value);
+}
+if (!bases.ContainsKey("{using:CommunityToolkit.WinUI.Controls}SettingsCard"))
+    throw new InvalidDataException("External control inheritance metadata missing");
 int count = 0;
 foreach (var path in Directory.EnumerateFiles(source, "*.xaml", SearchOption.AllDirectories))
 {
@@ -14,7 +37,7 @@ foreach (var path in Directory.EnumerateFiles(source, "*.xaml", SearchOption.All
     Directory.CreateDirectory(Path.GetDirectoryName(target)!);
     var text = File.ReadAllText(path);
     using (var stream = File.Create(target))
-        XbfCompiler.Compile(text, stream, new XbfCompilationOptions { Version = XbfVersion.Version2_1, Dialect = XbfDialect.MUX });
+        XbfCompiler.Compile(text, stream, new XbfCompilationOptions { Version = XbfVersion.Version2_1, Dialect = XbfDialect.MUX, ExternalTypeBases = bases });
     using (var binary = File.OpenRead(target))
     {
         var document = XbfDocumentReader.Read(binary);

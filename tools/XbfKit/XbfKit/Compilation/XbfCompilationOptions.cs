@@ -17,4 +17,7 @@ public sealed class XbfCompilationOptions
     /// and XBF2 targets the latest stable WUX schema represented by this library (Windows 10 version 1903).
     /// </remarks>
     public Version? TargetRuntimeVersion { get; init; }
+
+    /// <summary>Gets external XAML type inheritance, keyed and valued by expanded XML type names.</summary>
+    public IReadOnlyDictionary<string, string> ExternalTypeBases { get; init; } = new Dictionary<string, string>();
 }

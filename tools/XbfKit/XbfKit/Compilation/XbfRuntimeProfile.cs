@@ -74,6 +74,8 @@ internal sealed class XbfRuntimeProfile
     internal bool SupportsConditionalXaml { get; }
 
     /// <summary>Creates and validates a runtime profile from public compilation options.</summary>
+    internal IReadOnlyDictionary<string, string> ExternalTypeBases { get; private set; } = new Dictionary<string, string>();
+
     internal static XbfRuntimeProfile Create(XbfCompilationOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
@@ -94,12 +96,14 @@ internal sealed class XbfRuntimeProfile
             throw new ArgumentException($"XBF version {options.Version} cannot use the {options.Dialect} dialect.", nameof(options));
         }
 
-        return options.Dialect switch
+        XbfRuntimeProfile profile = options.Dialect switch
         {
             XbfDialect.WUX => CreateWux(options),
             XbfDialect.MUX => CreateMux(options),
             _ => throw new ArgumentOutOfRangeException(nameof(options), $"Unknown XBF dialect {options.Dialect}."),
         };
+        profile.ExternalTypeBases = options.ExternalTypeBases;
+        return profile;
     }
 
     /// <summary>Determines whether a WUX stable type identifier is available to this target.</summary>

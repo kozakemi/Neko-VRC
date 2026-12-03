@@ -135,10 +135,28 @@ internal sealed class XbfMetadataBuilder
         return id;
     }
 
+    private bool TryTrustedProperty(XName declaringType, string propertyName, out ushort id)
+    {
+        // Attached framework properties keep their owner even on an external control.
+        if (declaringType.LocalName is "AutomationProperties" or "ToolTipService" or "Grid" or "Canvas" or "ScrollViewer" or "VisualStateManager")
+            declaringType = XName.Get(declaringType.LocalName, XamlNamespaces.Presentation);
+        var visited = new HashSet<XName>();
+        while (visited.Add(declaringType))
+        {
+            if (declaringType.NamespaceName == XamlNamespaces.Presentation
+                && _schema.TryGetPropertyId(declaringType.LocalName, propertyName, out id)
+                && _profile.SupportsStableProperty(id)) return true;
+            if (!_profile.ExternalTypeBases.TryGetValue(declaringType.ToString(), out string? parent)) break;
+            declaringType = XName.Get(parent);
+        }
+        id = 0;
+        return false;
+    }
+
     /// <summary>Creates an XBF2 trusted or local reference for a property.</summary>
     internal Xbf2Reference PropertyReference(XName declaringType, string propertyName, XbfPropertyFlags flags = XbfPropertyFlags.IsUnknown)
     {
-        if (declaringType.NamespaceName == XamlNamespaces.Presentation && _schema.TryGetPropertyId(declaringType.LocalName, propertyName, out ushort stableId) && _profile.SupportsStableProperty(stableId))
+        if (TryTrustedProperty(declaringType, propertyName, out ushort stableId))
         {
             return new Xbf2Reference(stableId, IsTrusted: true);
         }
@@ -254,7 +272,7 @@ internal sealed class XbfMetadataBuilder
         {
             return XbfTrustedTypeFlags.IsCollection;
         }
-        if (declaringType.NamespaceName != XamlNamespaces.Presentation || !_schema.TryGetPropertyId(declaringType.LocalName, propertyName, out ushort propertyId) || _schema.GetProperty(propertyId) is not XbfTrustedProperty property || _schema.GetType(property.PropertyTypeId) is not XbfTrustedType propertyType)
+        if (!TryTrustedProperty(declaringType, propertyName, out ushort propertyId) || _schema.GetProperty(propertyId) is not XbfTrustedProperty property || _schema.GetType(property.PropertyTypeId) is not XbfTrustedType propertyType)
         {
             return XbfTrustedTypeFlags.None;
         }
