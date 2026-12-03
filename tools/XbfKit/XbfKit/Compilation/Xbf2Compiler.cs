@@ -343,7 +343,10 @@ internal static class Xbf2Compiler
             return;
         }
 
-        if (propertyName == "Content" || propertyName == "Resources" && value.Name.LocalName == "ResourceDictionary"
+        XbfTrustedTypeFlags contentFlags = metadata.PropertyTypeFlags(ownerName, propertyName);
+        bool dictionaryContent = contentFlags.HasFlag(XbfTrustedTypeFlags.IsDictionary) || propertyName is "Resources" or "ThemeDictionaries";
+        bool collectionContent = dictionaryContent || contentFlags.HasFlag(XbfTrustedTypeFlags.IsCollection);
+        if (!collectionContent || propertyName == "Resources" && value.Name.LocalName == "ResourceDictionary"
             && value.Attribute(XName.Get("Key", XamlNamespaces.Xaml)) is null)
         {
             // An explicitly supplied dictionary replaces Resources; it isn't a keyed item.

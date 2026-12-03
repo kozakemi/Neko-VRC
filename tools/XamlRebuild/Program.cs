@@ -1,5 +1,6 @@
 using System.Xml.Linq;
 using XbfKit;
+using XbfKit.IO;
 
 if (args.Length != 2) throw new ArgumentException("Usage: XamlRebuild source-directory output-directory");
 var source = Path.GetFullPath(args[0]);
@@ -14,6 +15,17 @@ foreach (var path in Directory.EnumerateFiles(source, "*.xaml", SearchOption.All
     var text = File.ReadAllText(path);
     using (var stream = File.Create(target))
         XbfCompiler.Compile(text, stream, new XbfCompilationOptions { Version = XbfVersion.Version2_1, Dialect = XbfDialect.MUX });
+    using (var binary = File.OpenRead(target))
+    {
+        var document = XbfDocumentReader.Read(binary);
+        var instructions = ((Xbf2NodeData)document.Nodes).Substreams[0].Decode().Instructions;
+        var peer = instructions.FindIndex(i => i.Opcode == Xbf2Opcode.CheckPeerType);
+        var create = instructions.FindIndex(i => i.Opcode == Xbf2Opcode.CreateTypeBeginInit);
+        if (peer < 0 || create <= peer) throw new InvalidDataException("Root peer order lost: " + relative);
+        if (relative == "App.xaml" && !instructions.Any(i => i.Opcode == Xbf2Opcode.SetValue &&
+                i.PropertyReference is { IsTrusted: true, ObjectId: 73 }))
+            throw new InvalidDataException("Application.Resources must receive the dictionary object");
+    }
     using var input = File.OpenRead(target);
     var roundTrip = XbfDecompiler.Decompile(input, XbfDialect.MUX, new XbfDecompilationOptions { IncludeConnectionIds = true });
     var before = XElement.Parse(text);

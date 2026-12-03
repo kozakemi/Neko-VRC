@@ -240,6 +240,12 @@ internal sealed class XbfMetadataBuilder
     /// <summary>Gets the trusted type flags for a property's value type.</summary>
     internal XbfTrustedTypeFlags PropertyTypeFlags(XName declaringType, string propertyName)
     {
+        // These newer SDK/toolkit collections are absent from the trusted native schema.
+        if (declaringType.LocalName == "NavigationView" && propertyName is "MenuItems" or "FooterMenuItems"
+            || declaringType.LocalName == "SettingsExpander" && propertyName == "Items")
+        {
+            return XbfTrustedTypeFlags.IsCollection;
+        }
         if (declaringType.NamespaceName != XamlNamespaces.Presentation || !_schema.TryGetPropertyId(declaringType.LocalName, propertyName, out ushort propertyId) || _schema.GetProperty(propertyId) is not XbfTrustedProperty property || _schema.GetType(property.PropertyTypeId) is not XbfTrustedType propertyType)
         {
             return XbfTrustedTypeFlags.None;
