@@ -36,7 +36,7 @@ jobs:
       - name: Install dependencies
         run: python -m pip install -r requirements.txt
       - name: Run regression suite
-        run: python -m unittest tests.test_recovery_source tests.test_output_trace tests.test_recovered_runtime tests.test_core.ShockHandlerTests.test_stale_query_cannot_override_udp_hot_save_or_avatar_reset -v
+        run: python -m unittest tests.test_recovery_source tests.test_output_trace tests.test_recovered_runtime tests.test_recovered_envelopes tests.test_core.ShockHandlerTests.test_stale_query_cannot_override_udp_hot_save_or_avatar_reset -v
 
   package:
     name: WinUI and installer

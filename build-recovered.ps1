@@ -34,7 +34,9 @@ try {
     & $makepri.FullName createconfig /cf $priConfig /dq en-US /o
     if ($LASTEXITCODE -ne 0) { throw 'PRI configuration failed' }
     Copy-Item -Path (Join-Path $xamlStage '*') -Destination $releaseDir -Recurse -Force
-    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'assets') -Destination (Join-Path $xamlStage 'Assets') -Recurse -Force
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'assets') -Destination $xamlStage -Recurse -Force
+    & $Python recovery-tools/stage_pri.py (Join-Path $publishObj 'project.assets.json') $releaseDir $xamlStage
+    if ($LASTEXITCODE -ne 0) { throw 'Dependency PRI staging failed' }
     & $makepri.FullName new /pr $xamlStage /cf $priConfig /of (Join-Path $releaseDir 'Neko-VRC.pri') /in Neko-VRC /o
     if ($LASTEXITCODE -ne 0) { throw 'PRI generation failed' }
     & cmake -S native/steamvr-launcher -B build/native-launcher -A x64
