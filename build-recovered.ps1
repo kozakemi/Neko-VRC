@@ -23,7 +23,9 @@ Push-Location $PSScriptRoot
 try {
     & $Dotnet publish $project -c Release -r win-x64 --self-contained true -o $releaseDir --nologo '-p:Platform=x64' '-p:AppxGeneratePriEnabled=false' "-p:MSBuildProjectExtensionsPath=$publishObj" '-p:IntermediateOutputPath=obj/RecoveredPackaging/Release/'
     if ($LASTEXITCODE -ne 0) { throw 'WinUI publish failed' }
-    & $Dotnet run --project tools/XamlRebuild/XamlRebuild.csproj -c Release -- desktop/NekoVRC.Recovered/Xaml $releaseDir
+    $xamlStage = Join-Path $backendBuild 'xaml-resources'
+    New-Item -ItemType Directory -Force -Path $xamlStage | Out-Null
+    & $Dotnet run --project tools/XamlRebuild/XamlRebuild.csproj -c Release -- desktop/NekoVRC.Recovered/Xaml $xamlStage
     if ($LASTEXITCODE -ne 0) { throw 'Recovered XAML compilation failed' }
     $makepri = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin\*\x64\makepri.exe' | Sort-Object FullName -Descending | Select-Object -First 1
     if (-not $makepri) { throw 'Windows SDK makepri.exe not found' }
@@ -31,13 +33,19 @@ try {
     New-Item -ItemType Directory -Force -Path $backendBuild | Out-Null
     & $makepri.FullName createconfig /cf $priConfig /dq en-US /o
     if ($LASTEXITCODE -ne 0) { throw 'PRI configuration failed' }
-    & $makepri.FullName new /pr $releaseDir /cf $priConfig /of (Join-Path $releaseDir 'Neko-VRC.pri') /in Neko-VRC /o
+    Copy-Item -Path (Join-Path $xamlStage '*') -Destination $releaseDir -Recurse -Force
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'assets') -Destination (Join-Path $xamlStage 'Assets') -Recurse -Force
+    & $makepri.FullName new /pr $xamlStage /cf $priConfig /of (Join-Path $releaseDir 'Neko-VRC.pri') /in Neko-VRC /o
     if ($LASTEXITCODE -ne 0) { throw 'PRI generation failed' }
     & cmake -S native/steamvr-launcher -B build/native-launcher -A x64
     if ($LASTEXITCODE -ne 0) { throw 'Native driver configuration failed' }
     & cmake --build build/native-launcher --config Release
     if ($LASTEXITCODE -ne 0) { throw 'Native driver compilation failed' }
     $driver = Join-Path $PSScriptRoot 'build/native-launcher/Release/driver_neko_vrc_launcher.dll'
+    if ($env:GITHUB_ACTIONS -eq 'true') {
+        & $Python tools/test-native-launcher.py $driver
+        if ($LASTEXITCODE -ne 0) { throw 'Native driver launch test failed' }
+    }
     $hash = (Get-FileHash $driver -Algorithm SHA256).Hash.ToLowerInvariant()
     $relativeDriver = 'steamvr-driver/' + $hash.Substring(0,16) + '/neko_vrc_launcher'
     $driverRoot = Join-Path $releaseDir $relativeDriver
