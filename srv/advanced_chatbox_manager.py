@@ -204,54 +204,39 @@ class AdvancedChatboxManager:
                 label += str(indexes[kind])
             for channel in ('A', 'B'):
                 if not self.channel_enabled[kind][channel]:
-                    pass
-            continue
-            ready = state.get('channel_output_ready', {}).get(channel)
-            if ready is False:
-                if not show_idle:
-                    pass
-            continue
-            cap = state['upper_strength'].get(channel, 0)
-            control = {}
-            if 'control' in state:
-                control = state['control'].get(channel, {})
-                output = control.get('output', 0)
-                cap = control.get('cap', cap)
-            else:
-                output = self.channel_modes[kind][channel]['strength_percentage'] * cap
-            if math.isfinite(output):
-                pass
-            if math.isfinite(cap):
-                pass
-            if not cap < 0:
-                pass
-            if not show_idle:
-                if not output <= 0:
-                    pass
-                if cap <= 0:
-                    pass
-            continue
-            output = max(0, output) if ready is not False else 0
-            filled = min(BAR_CELLS, max(0, math.ceil(output / cap * BAR_CELLS))) if cap > 0 else 0
-            parts = [f'{label} {channel}']
-            if show_strength:
-                bar = BAR_FILLED * filled + BAR_EMPTY * (BAR_CELLS - filled)
-                parts.append(f'[{bar}]')
-            if show_limits:
-                parts.append(f'{cap:g}')
-            if show_waveform:
-                name = self._waveform_name(kind, channel, control, output)
-                available = char_limit - sum(map(len, lines)) - len(lines) - len(' '.join(parts)) - 1
-                if name and available > 0:
-                    parts.append(name if len(name) <= available else name[:max(0, available - 1)] + '…')
-            if len(parts) == 1:
-                continue
-            line = ' '.join(parts)
-            if len(lines) >= line_limit or sum(map(len, lines)) + len(lines) + len(line) > char_limit:
-                return '\n'.join(lines)
-            lines.append(line)
-            continue
-            continue
+                    continue
+                ready = state.get('channel_output_ready', {}).get(channel)
+                if ready is False and not show_idle:
+                    continue
+                cap = state['upper_strength'].get(channel, 0)
+                control = {}
+                if 'control' in state:
+                    control = state['control'].get(channel, {})
+                    output = control.get('output', 0)
+                    cap = control.get('cap', cap)
+                else:
+                    output = self.channel_modes[kind][channel]['strength_percentage'] * cap
+                if not math.isfinite(output) or not math.isfinite(cap) or cap < 0 or (not show_idle and (output <= 0 or cap <= 0)):
+                    continue
+                output = max(0, output) if ready is not False else 0
+                filled = min(BAR_CELLS, max(0, math.ceil(output / cap * BAR_CELLS))) if cap > 0 else 0
+                parts = [f'{label} {channel}']
+                if show_strength:
+                    bar = BAR_FILLED * filled + BAR_EMPTY * (BAR_CELLS - filled)
+                    parts.append(f'[{bar}]')
+                if show_limits:
+                    parts.append(f'{cap:g}')
+                if show_waveform:
+                    name = self._waveform_name(kind, channel, control, output)
+                    available = char_limit - sum(map(len, lines)) - len(lines) - len(' '.join(parts)) - 1
+                    if name and available > 0:
+                        parts.append(name if len(name) <= available else name[:max(0, available - 1)] + '…')
+                if len(parts) == 1:
+                    continue
+                line = ' '.join(parts)
+                if len(lines) >= line_limit or sum(map(len, lines)) + len(lines) + len(line) > char_limit:
+                    return '\n'.join(lines)
+                lines.append(line)
         return '\n'.join(lines)
 
     def format_device_status(self, connections, shock_handlers=None, *, device_states=None):

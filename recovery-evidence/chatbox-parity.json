@@ -1,0 +1,10 @@
+{
+  "upstream_version": "2.0.3",
+  "upstream_installer_sha256": "0a528b285dd2eda9c532dcb39ffb8cc8dff33392450780cc6d3b669254c61b70",
+  "oracle": "original extracted Python 3.10 srv/advanced_chatbox_manager.pyc",
+  "formatting_samples": 2048,
+  "sample_sha256": "f92bf9d1dad8d19264b94b814ed779fb0728e918127d108ad9bd7bdc23fae1c6",
+  "result": "all formatting samples and OSC refresh/disconnect/retry sequence matched",
+  "repair": "restore inner-channel-loop branches in _format_limits; old recovered output incorrectly skipped all channels",
+  "hardware_validation": false
+}

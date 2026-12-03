@@ -26,3 +26,5 @@ python -m venv .venv
 `recovery-evidence/*outcomes.json` 保存同一批旧测试在原版字节码与恢复源码上的结果，用于区分旧测试预期差异与新增回归。旧版整套测试并非全部适用于 v2.0.3，不能将其失败静默视为通过。恢复专用测试覆盖强度下调、有效上限、过期输出、协议反馈关联、诊断日志与后台任务持续运行。另以原版字节码生成的确定性摘要核对 300 次输出规划和 600 次运动/增量调节采样；摘要不依赖原版二进制即可在 CI 验证。Windows 工作流和实机验证结果应分别记录，模拟测试不能证明设备实机行为。
 
 资源索引构建按 [Microsoft PRI indexer 文档](https://learn.microsoft.com/en-us/windows/uwp/app-resources/makepri-exe-format-specific-indexers#pri) 合并所选 NuGet 依赖的 PRI，避免将相同依赖的嵌入资源与松散文件重复收录。
+
+Chatbox 另有 2048 组原版字节码输出对照，覆盖显示开关、多设备、空闲/禁用通道、波形名、面板网格和长度限制；OSC 刷新、断连清空、发送失败重试序列也与原版对照。结果见 `recovery-evidence/chatbox-parity.json`，CI 持续核验输出摘要。此前 `2bf85f6` 产物存在通道文本被跳过的问题，不应作为 Chatbox 一致性依据。
